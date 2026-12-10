@@ -8,6 +8,6 @@ sudo installer -pkg ./*.pkg -target /
 pkgutil --pkg-info io.github.lywcoder.VimTip.pkg
 app=/Applications/VimTip.app
 codesign --verify --strict "$app"
-lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/VimTip"
+lipo "$app/Contents/MacOS/VimTip" -verify_arch arm64 x86_64
 "$app/Contents/MacOS/VimTip" --ui-smoke
 unzip -tq ./*source.zip
