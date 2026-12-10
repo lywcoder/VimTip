@@ -1,0 +1,36 @@
+name: VimTip macOS
+on:
+  push:
+    branches: [macos/native-port]
+    paths: ['macos/**', '.github/workflows/vimtip-macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal app and run native tests
+        run: bash macos/build.sh "$RUNNER_TEMP/VimTip-out"
+      - name: Install and exercise the packaged application
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/VimTip-out"
+          shasum -a 256 -c SHA256SUMS.txt
+          pkgutil --payload-files ./*.pkg | grep -F 'VimTip.app/Contents/MacOS/VimTip'
+          sudo installer -pkg ./*.pkg -target /
+          pkgutil --pkg-info io.github.lywcoder.VimTip.pkg
+          codesign --verify --strict /Applications/VimTip.app
+          lipo -verify_arch arm64 x86_64 /Applications/VimTip.app/Contents/MacOS/VimTip
+          /Applications/VimTip.app/Contents/MacOS/VimTip --ui-smoke
+          unzip -tq ./*source.zip
+          cp "$GITHUB_WORKSPACE/macos/工作总结.md" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VimTip-0.1.0-macOS
+          path: ${{ runner.temp }}/VimTip-out/
+          if-no-files-found: error
+          retention-days: 90
