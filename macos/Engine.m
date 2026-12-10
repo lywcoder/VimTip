@@ -78,7 +78,7 @@ static CGEventRef callback(CGEventTapProxy proxy,CGEventType type,CGEventRef e,v
             kCGEventOtherMouseUp,kCGEventLeftMouseDragged,kCGEventRightMouseDragged,kCGEventOtherMouseDragged,
             kCGEventMouseMoved,kCGEventScrollWheel};
         for (size_t i=0;i<sizeof(types)/sizeof(*types);++i) mask|=CGEventMaskBit(types[i]);
-        _tap=CGEventTapCreate(kCGHIDEventTap,kCGHeadInsertEventTap,kCGEventTapOptionDefault,mask,callback,(__bridge void *)self);
+        _tap=CGEventTapCreate(kCGSessionEventTap,kCGHeadInsertEventTap,kCGEventTapOptionDefault,mask,callback,(__bridge void *)self);
         if (!_tap) { [_hardware restore]; _status=@"无法接管按键，请检查权限后重新打开 VimTip"; return; }
         _source=CFMachPortCreateRunLoopSource(NULL,_tap,0);
         CFRunLoopAddSource(CFRunLoopGetMain(),_source,kCFRunLoopCommonModes); CGEventTapEnable(_tap,true);
@@ -90,7 +90,9 @@ static CGEventRef callback(CGEventTapProxy proxy,CGEventType type,CGEventRef e,v
         _hardware.conflicts ? @" · 部分键盘有映射冲突或缺少权限" : @""];
 }
 - (void)report:(NSString *)message {
-    if (self.feedback) self.feedback(message);
+    if (!self.feedback) return;
+    NSString *app=NSWorkspace.sharedWorkspace.frontmostApplication.localizedName;
+    self.feedback(app.length ? [NSString stringWithFormat:@"%@ · %@",message,app] : message);
 }
 - (void)english:(BOOL)enabled label:(NSString *)label {
     if (!enabled) { [self report:label]; return; }

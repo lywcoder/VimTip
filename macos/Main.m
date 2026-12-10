@@ -39,7 +39,9 @@ static NSStackView *stack(NSUserInterfaceLayoutOrientation direction,CGFloat spa
         [self open:nil];
         for (NSInteger i=0;i<3;i++) {
             _tabs.selectedSegment=i; [self render:nil]; [_window.contentView layoutSubtreeIfNeeded];
-            if (_page.arrangedSubviews.count<3 || NSMaxY(_page.frame)>NSHeight(_window.contentView.bounds)+1) exit(2);
+            NSRect bounds=[_page convertRect:_page.bounds toView:_window.contentView];
+            if (_page.arrangedSubviews.count<3 || NSMinY(bounds)<-1 ||
+                NSMaxY(bounds)>NSHeight(_window.contentView.bounds)+1) exit(2);
         }
         [self showHUD:@"中"];
         if (_panels.count!=NSScreen.screens.count) exit(3);
