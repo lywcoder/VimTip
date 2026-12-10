@@ -15,6 +15,8 @@ clang -std=c11 -Wall -Wextra -Werror tests/keys.c -o "$tmp/keys"
 "$tmp/keys"
 clang "${flags[@]}" tests/adapters.m HID.m Input.m "${frameworks[@]}" -o "$tmp/adapters"
 "$tmp/adapters"
+clang "${flags[@]}" tests/events.m Engine.m Input.m HID.m "${frameworks[@]}" -o "$tmp/events"
+"$tmp/events"
 clang "${flags[@]}" -arch arm64 -arch x86_64 Main.m Engine.m HID.m Input.m "${frameworks[@]}" -o "$app/MacOS/VimTip"
 lipo -verify_arch arm64 x86_64 "$app/MacOS/VimTip"
 if [[ -f Artwork.icns ]]; then

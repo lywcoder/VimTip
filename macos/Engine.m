@@ -44,9 +44,13 @@ static CGEventRef callback(CGEventTapProxy proxy,CGEventType type,CGEventRef e,v
     }
     return self;
 }
+- (BOOL)hasMappedKeyboard { return _hardware.count>0; }
+- (void)send:(CGKeyCode)key down:(BOOL)down flags:(CGEventFlags)flags proxy:(CGEventTapProxy)proxy {
+    emit(proxy,key,down,flags);
+}
 - (void)reset {
     if ((vtReset(&_keys)&VTCtrlUp) && !physical(kVK_Control)) {
-        emit(NULL,kVK_Control,false,realControl(CGEventSourceFlagsState(kCGEventSourceStateHIDSystemState)));
+        [self send:kVK_Control down:NO flags:realControl(CGEventSourceFlagsState(kCGEventSourceStateHIDSystemState)) proxy:NULL];
     }
     [_held removeAllIndexes];
 }
@@ -101,13 +105,14 @@ static CGEventRef callback(CGEventTapProxy proxy,CGEventType type,CGEventRef e,v
     CGKeyCode code=(CGKeyCode)CGEventGetIntegerValueField(e,kCGKeyboardEventKeycode);
     CGEventFlags flags=CGEventGetFlags(e);
     bool down=t==kCGEventKeyDown, up=t==kCGEventKeyUp;
-    bool special=(down || up) && code==kVK_F20 && _hardware.count;
+    bool special=(down || up) && code==kVK_F20 && [self hasMappedKeyboard];
     bool other=(flags & (kCGEventFlagMaskAlternate|kCGEventFlagMaskCommand|kCGEventFlagMaskControl))!=0 || _held.count;
     int action=0;
     uint64_t stamp=CGEventGetTimestamp(e);
     if (special) {
         if (down && !_keys.capsDown) {
-            _keys.shifts=(physical(kVK_Shift)?1U:0U)|(physical(kVK_RightShift)?2U:0U);
+            _keys.shifts=((flags&NX_DEVICELSHIFTKEYMASK)?1U:0U)|((flags&NX_DEVICERSHIFTKEYMASK)?2U:0U);
+            if (!_keys.shifts && (flags&kCGEventFlagMaskShift)) _keys.shifts=physical(kVK_RightShift)?2U:1U;
         }
         action=vtCaps(&_keys,down,stamp,(unsigned)[prefs() integerForKey:@"threshold"],other);
     } else if (t==kCGEventFlagsChanged && (code==kVK_Shift || code==kVK_RightShift)) {
@@ -118,17 +123,18 @@ static CGEventRef callback(CGEventTapProxy proxy,CGEventType type,CGEventRef e,v
         if (down) [_held addIndex:code];
         if (up) [_held removeIndex:code];
         if (down || up || t==kCGEventFlagsChanged || t==kCGEventLeftMouseDown ||
-            t==kCGEventRightMouseDown || t==kCGEventOtherMouseDown || t==kCGEventScrollWheel) vtChord(&_keys);
+            t==kCGEventRightMouseDown || t==kCGEventOtherMouseDown || t==kCGEventLeftMouseUp ||
+            t==kCGEventRightMouseUp || t==kCGEventOtherMouseUp || t==kCGEventScrollWheel) vtChord(&_keys);
         if (down && code==kVK_Escape && !CGEventGetIntegerValueField(e,kCGKeyboardEventAutorepeat)) {
             dispatch_async(dispatch_get_main_queue(),^{ [self english:[prefs() boolForKey:@"escEnglish"] label:@"Esc"]; });
         }
     }
     CGEventFlags base=(action & (VTCtrlDown|VTCtrlUp|VTEscape)) ? realControl(flags) : flags;
     if ((action&VTCtrlDown) && !physical(kVK_Control))
-        emit(proxy,kVK_Control,true,base|kCGEventFlagMaskControl|NX_DEVICELCTLKEYMASK);
-    if ((action&VTCtrlUp) && !physical(kVK_Control)) emit(proxy,kVK_Control,false,base);
+        [self send:kVK_Control down:YES flags:(base|kCGEventFlagMaskControl|NX_DEVICELCTLKEYMASK) proxy:proxy];
+    if ((action&VTCtrlUp) && !physical(kVK_Control)) [self send:kVK_Control down:NO flags:base proxy:proxy];
     if (action&VTEscape) {
-        emit(proxy,kVK_Escape,true,base); emit(proxy,kVK_Escape,false,base);
+        [self send:kVK_Escape down:YES flags:base proxy:proxy]; [self send:kVK_Escape down:NO flags:base proxy:proxy];
         NSString *label=[NSString stringWithFormat:@"CapsLock → Esc · %.0f ms",(stamp-_keys.started)/1e6];
         dispatch_async(dispatch_get_main_queue(),^{ [self english:[prefs() boolForKey:@"capsEnglish"] label:label]; });
     } else if (action&VTCtrlUp) [self report:@"CapsLock → 左 Ctrl"];
