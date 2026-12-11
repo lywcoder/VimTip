@@ -40,8 +40,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $env:VIMTIP_REVIEW_OUTPUT = "$env:GITHUB_WORKSPACE/review-output/screenshots"
           $test = Join-Path $env:RUNNER_TEMP ('vimtip-ui-test-' + [guid]::NewGuid())
-          $process = Start-Process -FilePath "$env:GITHUB_WORKSPACE/review-output/VimTip-UI-Preview.exe" -ArgumentList @('/ErrorStdOut', '--self-test', $test) -PassThru -RedirectStandardError review-output/errors.txt -RedirectStandardOutput review-output/stdout.txt
-          if (!$process.WaitForExit(90000)) { Stop-Process -Id $process.Id; throw 'UI test timed out' }
+          $process = Start-Process -FilePath "$env:GITHUB_WORKSPACE/review-output/VimTip-UI-Preview.exe" -ArgumentList @('--self-test', $test) -PassThru -RedirectStandardError review-output/errors.txt -RedirectStandardOutput review-output/stdout.txt
+          if (!$process.WaitForExit(90000)) { Get-Content review-output/errors.txt; Get-Content review-output/stdout.txt; Stop-Process -Id $process.Id; throw 'UI test timed out' }
           if (Test-Path "$test/result.txt") { Copy-Item "$test/result.txt" review-output/test-result.txt; Get-Content "$test/result.txt" }
           Get-Content review-output/errors.txt
           if ($process.ExitCode) { throw "Self test exited $($process.ExitCode)" }
