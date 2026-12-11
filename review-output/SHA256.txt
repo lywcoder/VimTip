@@ -1,0 +1,5 @@
+
+Algorithm : SHA256
+Hash      : A0F32A0878D01B462B132C3C3F73B33CD4B173680019B6E845C83FED082837D9
+Path      : D:\a\VimTip\VimTip\review-output\VimTip-Windows-Modern-UI-Preview.zip
+

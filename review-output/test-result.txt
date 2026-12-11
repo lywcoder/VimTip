@@ -1,0 +1,1 @@
+﻿PASS: settings GUI, apply, validation, defaults, persistence, HUD, event view, tray, startup migration, disable, restore, collision guard.
