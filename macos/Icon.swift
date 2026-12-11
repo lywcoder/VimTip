@@ -7,7 +7,7 @@ for points in [16, 32, 128, 256, 512] {
         let pixels = points * scale
         let size = CGFloat(pixels)
         let rep = NSBitmapImageRep(bitmapDataPlanes:nil, pixelsWide:pixels, pixelsHigh:pixels,
-            bitsPerSample:8, samplesPerPixel:4, hasAlpha:true, colorSpaceName:.deviceRGB,
+            bitsPerSample:8, samplesPerPixel:4, hasAlpha:true, isPlanar:false, colorSpaceName:.deviceRGB,
             bytesPerRow:0, bitsPerPixel:0)!
         let context = NSGraphicsContext(bitmapImageRep:rep)!
         NSGraphicsContext.saveGraphicsState()
