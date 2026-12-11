@@ -22,6 +22,7 @@ SelfTest(root) {
         OpenPanel()
         Check(WinExist("ahk_id " Panel.Hwnd), "设置窗口")
         CheckSwitchControls()
+        CaptureReviewPages()
         Ui.Tap.Value := "200"
         Ui.Hud.Value := "430"
         Ui.EscEn.Value := 0
@@ -88,7 +89,7 @@ SelfTest(root) {
 
 CheckSwitchControls() {
     for page, controls in [[Ui.TapEn, Ui.EscEn], [Ui.Ime, Ui.Caps], [Ui.Logon]] {
-        Ui.Tabs.Choose(page)
+        SelectSettingsPage(page)
         for control in controls {
             initial := control.Value
             ; Mouse down/up inside the label, beyond the switch graphic.
@@ -108,11 +109,60 @@ CheckSwitchControls() {
                 Check(!FileExist(OwnLink()), "自启开关立即移除快捷方式")
         }
     }
-    Ui.Tabs.Choose(1)
-    Ui.Tabs.Focus()
-    SendMessage(0x100, 0x27, 1, Ui.Tabs)
-    SendMessage(0x101, 0x27, 0xC0000001, Ui.Tabs)
+    ControlClick(Ui.Nav[2])
     Sleep 50
-    Check(Ui.Tabs.Value = 2, "方向键切换页面")
-    Ui.Tabs.Choose(1)
+    Check(Ui.Page = 2 && Ui.Ime.Visible && !Ui.Test.Visible, "点击导航切换页面")
+    WinActivate("ahk_id " Panel.Hwnd)
+    Ui.Nav[2].Focus()
+    Send("{Up}")
+    Sleep 100
+    Check(Ui.Page = 1 && Ui.Test.Visible && !Ui.Ime.Visible, "方向键切换导航")
+    SelectSettingsPage(1)
+}
+
+
+; Review captures are opt-in during the existing isolated self-test.
+CaptureReviewPages() {
+    folder := EnvGet("VIMTIP_REVIEW_OUTPUT")
+    if !folder
+        return
+    DirCreate(folder)
+    for index, name in ["keyboard", "hud", "general"] {
+        SelectSettingsPage(index)
+        Ui.Nav[index].Focus()
+        Sleep 200
+        CaptureSettingsBmp(folder "\" name ".bmp")
+    }
+    SelectSettingsPage(1)
+}
+
+CaptureSettingsBmp(path) {
+    hwnd := Panel.Hwnd
+    WinGetPos(, , &width, &height, "ahk_id " hwnd)
+    windowDC := DllCall("GetWindowDC", "ptr", hwnd, "ptr")
+    dc := DllCall("gdi32\CreateCompatibleDC", "ptr", windowDC, "ptr")
+    bitmap := DllCall("gdi32\CreateCompatibleBitmap", "ptr", windowDC, "int", width, "int", height, "ptr")
+    old := DllCall("gdi32\SelectObject", "ptr", dc, "ptr", bitmap, "ptr")
+    try {
+        Check(DllCall("PrintWindow", "ptr", hwnd, "ptr", dc, "uint", 2), "设置截图")
+        DllCall("gdi32\SelectObject", "ptr", dc, "ptr", old)
+        bytes := width*height*4
+        info := Buffer(40, 0)
+        NumPut("uint", 40, "int", width, "int", height, "ushort", 1, "ushort", 32, info)
+        pixels := Buffer(bytes)
+        Check(DllCall("gdi32\GetDIBits", "ptr", dc, "ptr", bitmap, "uint", 0, "uint", height,
+            "ptr", pixels, "ptr", info, "uint", 0) = height, "读取截图像素")
+        header := Buffer(14, 0)
+        NumPut("ushort", 0x4D42, header)
+        NumPut("uint", 54+bytes, header, 2)
+        NumPut("uint", 54, header, 10)
+        file := FileOpen(path, "w")
+        file.RawWrite(header), file.RawWrite(info), file.RawWrite(pixels)
+        file.Close()
+    } finally {
+        DllCall("gdi32\SelectObject", "ptr", dc, "ptr", old)
+        DllCall("gdi32\DeleteObject", "ptr", bitmap)
+        DllCall("gdi32\DeleteDC", "ptr", dc)
+        DllCall("ReleaseDC", "ptr", hwnd, "ptr", windowDC)
+    }
 }

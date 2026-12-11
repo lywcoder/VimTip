@@ -1,7 +1,14 @@
- ; Native checkbox and tab controls retain focus, keyboard and accessibility semantics.
+; Controls keep native checkbox, radio and button semantics for keyboard and accessibility.
 AddSwitch(guiObj, options, label) {
     control := guiObj.AddCheckbox(options, label)
     AttachSettingsPaint(control.Hwnd, 1)
+    return control
+}
+
+AddSettingsButton(guiObj, options, label, primary := false) {
+    guiObj.SetFont("s10 norm cE8EDF0")
+    control := guiObj.AddButton(options, label)
+    AttachSettingsPaint(control.Hwnd, primary ? 6 : 5)
     return control
 }
 
@@ -12,31 +19,28 @@ AttachSettingsPaint(hwnd, kind) {
 }
 
 SettingsWindowProc(hwnd, msg, wp, lp, kind, data) {
-    if (kind = 2 && msg = 0x2B && Ui.HasOwnProp("Tabs")) {
-        itemHwndOffset := A_PtrSize = 8 ? 24 : 20
-        if NumGet(lp, itemHwndOffset, "ptr") = Ui.Tabs.Hwnd {
-            PaintPageTab(lp, itemHwndOffset)
-            return 1
+    if msg = 0x14
+        return 1
+    if msg = 0x0F || msg = 0x318 {
+        if msg = 0x318 {
+            PaintSettingsControl(hwnd, wp, kind)
+        } else {
+            ps := Buffer(80, 0)
+            dc := DllCall("BeginPaint", "ptr", hwnd, "ptr", ps, "ptr")
+            try PaintSettingsControl(hwnd, dc, kind)
+            finally DllCall("EndPaint", "ptr", hwnd, "ptr", ps)
         }
+        return 0
     }
-    if kind = 1 {
-        if msg = 0x14 ; WM_ERASEBKGND is covered by our paint pass.
-            return 1
-        if msg = 0x0F || msg = 0x318 {
-            if msg = 0x318 { ; WM_PRINTCLIENT
-                PaintSwitch(hwnd, wp)
-            } else {
-                ps := Buffer(80, 0)
-                dc := DllCall("BeginPaint", "ptr", hwnd, "ptr", ps, "ptr")
-                try PaintSwitch(hwnd, dc)
-                finally DllCall("EndPaint", "ptr", hwnd, "ptr", ps)
-            }
-            return 0
-        }
+    ; Request hover leave notifications without keeping an idle animation timer.
+    if msg = 0x200 {
+        tracking := Buffer(A_PtrSize = 8 ? 24 : 16, 0)
+        NumPut("uint", tracking.Size, "uint", 2, "ptr", hwnd, tracking)
+        DllCall("TrackMouseEvent", "ptr", tracking)
     }
     result := DllCall("comctl32\DefSubclassProc", "ptr", hwnd, "uint", msg, "uptr", wp, "ptr", lp, "ptr")
-    ; Repaint after mouse/space activation, BM_SETCHECK, and focus changes.
-    if kind = 1 && (msg = 0xF1 || msg = 0x202 || msg = 0x101 || msg = 7 || msg = 8)
+    if msg = 0xF1 || msg = 0xF3 || msg = 0x201 || msg = 0x202 || msg = 0x100 || msg = 0x101
+        || msg = 7 || msg = 8 || msg = 0x200 || msg = 0x2A3 || msg = 0x0A || msg = 0x0C
         DllCall("InvalidateRect", "ptr", hwnd, "ptr", 0, "int", false)
     return result
 }
@@ -62,11 +66,11 @@ UiShape(dc, x1, y1, x2, y2, diameter, fill, border) {
 UiText(dc, text, rect, rgb, centered := false) {
     DllCall("gdi32\SetBkMode", "ptr", dc, "int", 1)
     DllCall("gdi32\SetTextColor", "ptr", dc, "uint", UiColor(rgb))
-    flags := 0x824 | (centered ? 1 : 0) ; DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER
+    flags := 0x8824 | (centered ? 1 : 0)
     DllCall("DrawTextW", "ptr", dc, "str", text, "int", -1, "ptr", rect, "uint", flags)
 }
 
-PaintSwitch(hwnd, dc) {
+PaintSettingsControl(hwnd, dc, kind) {
     if !dc
         return
     saved := DllCall("gdi32\SaveDC", "ptr", dc)
@@ -75,43 +79,50 @@ PaintSwitch(hwnd, dc) {
         DllCall("GetClientRect", "ptr", hwnd, "ptr", rect)
         w := NumGet(rect, 8, "int"), h := NumGet(rect, 12, "int")
         control := GuiCtrlFromHwnd(hwnd)
-        on := control.Value
         fontHandle := SendMessage(0x31, 0, 0, control)
         DllCall("gdi32\SelectObject", "ptr", dc, "ptr", fontHandle)
-        UiShape(dc, 0, 0, w, h, 0, 0xF6F8F6, 0xF6F8F6)
-        x := UiPx(4), rail := UiPx(62), tall := UiPx(29), pad := UiPx(4)
-        y := (h - tall) // 2
-        UiShape(dc, x, y, x+rail, y+tall, tall, on ? 0x20583F : 0x586660, on ? 0x164631 : 0x414E47)
-        knob := tall - 2*pad
-        left := on ? x + rail - pad - knob : x + pad
-        UiShape(dc, left, y+pad, left+knob, y+pad+knob, knob, 0xFFFFFF, 0xFFFFFF)
-        stateRect := on ? UiRect(x+pad, y, left, y+tall) : UiRect(left+knob, y, x+rail-pad, y+tall)
-        UiText(dc, on ? "开" : "关", stateRect, 0xFFFFFF, true)
-        UiText(dc, control.Text, UiRect(x+rail+UiPx(9), 0, w-UiPx(2), h), 0x233C31)
-        if DllCall("GetFocus", "ptr") = hwnd
-            DllCall("DrawFocusRect", "ptr", dc, "ptr", UiRect(0, 1, w-1, h-1))
-    } finally DllCall("gdi32\RestoreDC", "ptr", dc, "int", saved)
-}
-
-PaintPageTab(info, offset) {
-    tabs := Ui.Tabs
-    id := NumGet(info, 8, "uint")
-    if id >= 3
-        return
-    dc := NumGet(info, offset+A_PtrSize, "ptr")
-    rc := offset + 2*A_PtrSize
-    l := NumGet(info,rc,"int"), t := NumGet(info,rc+4,"int")
-    r := NumGet(info,rc+8,"int"), b := NumGet(info,rc+12,"int")
-    selected := SendMessage(0x130B,0,0,tabs) = id
-    saved := DllCall("gdi32\SaveDC", "ptr", dc)
-    try {
-        UiShape(dc,l,t,r,b,0,0xF6F8F6,0xF6F8F6)
-        gap := UiPx(2)
-        UiShape(dc,l+gap,t+gap,r-gap,b-gap,UiPx(8),selected ? 0x1B4F3C : 0xEDF2EE, selected ? 0x153E30 : 0x82968A)
-        DllCall("gdi32\SelectObject", "ptr", dc, "ptr", SendMessage(0x31,0,0,tabs))
-        static names := ["键位与测试","屏幕提示","常规"]
-        UiText(dc,names[id+1],UiRect(l,t,r,b),selected ? 0xFFFFFF : 0x294C3C,true)
-        if selected && DllCall("GetFocus","ptr") = tabs.Hwnd
-            DllCall("DrawFocusRect","ptr",dc,"ptr",UiRect(l+2*gap,t+2*gap,r-2*gap,b-2*gap))
+        point := Buffer(8)
+        DllCall("GetCursorPos", "ptr", point)
+        DllCall("ScreenToClient", "ptr", hwnd, "ptr", point)
+        hover := NumGet(point, 0, "int") >= 0 && NumGet(point, 0, "int") < w
+            && NumGet(point, 4, "int") >= 0 && NumGet(point, 4, "int") < h
+        background := kind = 3 ? 0x1D2125 : (kind >= 5 ? 0x2C3137 : 0x24282D)
+        if kind = 6
+            background := 0x24282D
+        UiShape(dc, 0, 0, w, h, 0, background, background)
+        if kind = 4 {
+            UiShape(dc, 0, 0, w, h, UiPx(12), 0x2C3137, 0x3A4148)
+            return
+        }
+        enabled := control.Enabled
+        if kind = 3 {
+            selected := control.Value
+            fill := selected ? 0x303B3B : (hover ? 0x282F34 : 0x1D2125)
+            UiShape(dc, 0, 0, w, h, UiPx(10), fill, fill)
+            if selected
+                UiShape(dc, UiPx(1), (h-UiPx(20))//2, UiPx(4), (h+UiPx(20))//2, UiPx(3), 0x7BD8B1, 0x7BD8B1)
+            UiText(dc, control.Text, UiRect(UiPx(19), 0, w-UiPx(10), h), selected ? 0xE9FFF6 : 0xB6C1C7)
+        } else if kind = 1 {
+            on := control.Value
+            UiShape(dc, 0, 0, w, h, UiPx(12), hover ? 0x30363C : 0x2C3137, 0x3A4148)
+            x := w-UiPx(66), rail := UiPx(46), tall := UiPx(25), pad := UiPx(5)
+            y := (h-tall)//2
+            UiShape(dc, x, y, x+rail, y+tall, tall, on ? 0x7BD8B1 : 0x30363C, on ? 0x7BD8B1 : 0x9CAAB1)
+            knob := tall-2*pad
+            left := on ? x+rail-pad-knob : x+pad
+            UiShape(dc, left, y+pad, left+knob, y+pad+knob, knob, on ? 0x173B2D : 0xC3CDD2, on ? 0x173B2D : 0xC3CDD2)
+            UiText(dc, control.Text, UiRect(UiPx(20), 0, x-UiPx(12), h), enabled ? 0xE8EDF0 : 0x768188)
+        } else {
+            pressed := (SendMessage(0xF2, 0, 0, control) & 4) != 0
+            fill := kind = 6 ? (pressed ? 0x5BAD8B : (hover ? 0x8BE5C0 : 0x7BD8B1)) : (pressed ? 0x293036 : (hover ? 0x434E56 : 0x39434B))
+            if !enabled
+                fill := 0x30363C
+            UiShape(dc, 0, 0, w, h, UiPx(10), fill, kind=6 ? fill : 0x4B565F)
+            UiText(dc, control.Text, UiRect(UiPx(8), 0, w-UiPx(8), h), !enabled ? 0x768188 : (kind=6 ? 0x16372B : 0xEEF2F4), true)
+        }
+        if DllCall("GetFocus", "ptr") = hwnd {
+            inset := UiPx(3)
+            DllCall("DrawFocusRect", "ptr", dc, "ptr", UiRect(inset, inset, w-inset, h-inset))
+        }
     } finally DllCall("gdi32\RestoreDC", "ptr", dc, "int", saved)
 }
