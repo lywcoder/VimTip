@@ -1,0 +1,81 @@
+name: VimTip macOS
+on:
+  push:
+    branches: [macos/native-port]
+    paths: ['macos/**', '.github/workflows/vimtip-macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test on Apple Silicon
+        run: bash macos/build.sh "$RUNNER_TEMP/VimTip-out"
+      - name: Install and open the packaged app on Apple Silicon
+        run: |
+          bash macos/verify-install.sh "$RUNNER_TEMP/VimTip-out"
+          printf '%s (%s)\n' "$(sw_vers -productVersion)" "$(uname -m)" > "$RUNNER_TEMP/VimTip-out/apple-silicon.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VimTip-universal-tested-on-arm64
+          path: ${{ runner.temp }}/VimTip-out/
+          if-no-files-found: error
+  install-on-intel:
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: VimTip-universal-tested-on-arm64
+          path: ${{ runner.temp }}/VimTip-out
+      - name: Install and open the same package on Intel
+        run: bash macos/verify-install.sh "$RUNNER_TEMP/VimTip-out"
+      - name: Record test evidence
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/VimTip-out"
+          cp "$GITHUB_WORKSPACE/macos/工作总结.md" .
+          {
+            printf '\n## 本次云端测试记录\n\n'
+            printf -- '- 源码提交 `%s`。\n' "$GITHUB_SHA"
+            printf -- '- Apple Silicon 测试机运行 macOS %s。\n' "$(cat apple-silicon.txt)"
+            printf -- '- Intel 测试机运行 macOS %s (%s)。\n' "$(sw_vers -productVersion)" "$(uname -m)"
+            printf -- '- 同一安装包在两台机器完成实际安装、临时签名验证和三个设置页面的冒烟测试。\n'
+            printf -- '- [完整构建和测试日志](%s/%s/actions/runs/%s)\n\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+            printf '\x60\x60\x60text\n'
+            cat SHA256SUMS.txt
+            printf '\x60\x60\x60\n'
+          } >> 工作总结.md
+          rm apple-silicon.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VimTip-0.1.0-macOS
+          path: ${{ runner.temp }}/VimTip-out/
+          if-no-files-found: error
+          retention-days: 90
+  deliver:
+    needs: install-on-intel
+    if: github.ref == 'refs/heads/macos/native-port' && github.repository == 'lywcoder/VimTip'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: VimTip-0.1.0-macOS
+          path: dist-macos/0.1.0
+      - name: Save verified downloads to the macOS branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- dist-macos/0.1.0
+          if ! git diff --cached --quiet; then
+            git commit -m "保存经过双架构安装测试的 macOS 安装包、源码和工作总结"
+            git push origin HEAD:refs/heads/macos/native-port
+          fi

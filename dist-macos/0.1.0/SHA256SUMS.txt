@@ -1,0 +1,2 @@
+1637eaddcd5a1f0eb263d24b20421e03535ff410a12b06704fa6adf87e06abed  VimTip-0.1.0-macOS-universal.pkg
+451396fc621f9543f49c22f75051395924150c6be81fc3617d519eab05813aea  VimTip-0.1.0-macOS-source.zip
