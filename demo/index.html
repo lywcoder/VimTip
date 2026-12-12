@@ -2,14 +2,24 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VimTip — 轻点是 Esc，按住是 Ctrl</title>
-<meta name="description" content="为 Vim 用户设计的轻量键盘工具。直接在页面试试 CapsLock 的两种用法，了解中英文切换和系统大小写提示。">
+<title>VimTip — 中英切换提示与 CapsLock 双键位</title>
+<meta name="description" content="轻点 Shift，在屏幕中央看见 macOS 风格的半透明「中／英」提示。CapsLock 轻点当 Esc，按住当 Ctrl。在线体验两种操作，支持 Windows 和 macOS。">
+<meta property="og:title" content="VimTip · 中英切换看得见，CapsLock 一键两用">
+<meta property="og:description" content="试试 macOS 风格的中英半透明提示和 Esc / Ctrl 双键位。支持 Windows 和 macOS。">
+<meta property="og:image" content="https://raw.githubusercontent.com/lywcoder/VimTip/main/docs/images/demo/1360.png">
+<meta property="og:url" content="https://lywcoder.github.io/VimTip/">
 <meta name="theme-color" content="#101515">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231e453b'/%3E%3Cpath d='M6 10h8l6 14 6-14h8l-10 21h-8z' fill='%2392f0c2'/%3E%3C/svg%3E">
 <style>*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth;--mint:#92efc0;--line:#2c3636;--muted:#aebdbb}body{margin:0;background:#101515;color:#f2f6f4;font:1rem/1.7 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}a{color:inherit;text-decoration:none}a:hover,button:hover{color:var(--mint)}button,summary{cursor:pointer}button{font:inherit;background:none;border:0;color:inherit;padding:0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a8beff;outline-offset:5px}.wrap{width:min(1152px,89%);margin:auto}header,nav,.logo,.buttons,.git,.cta,.mac,.links,footer,.status,.bar{display:flex;align-items:center}header,footer,.bar{justify-content:space-between}header{height:84px;border-bottom:1px solid var(--line)}.logo{gap:10px;font:bold 1.48rem/1 Arial;letter-spacing:-1px}nav{gap:34px;color:#c4cecc;font-size:.94rem}.git{gap:8px;color:#f5faf9}.hero,.guide{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:65px 0 80px}.hero{min-height:min(800px,84vh)}.eyebrow{color:var(--mint);font:600 .88rem/1.6 Consolas,monospace;letter-spacing:2px}.eyebrow span{margin:0 5px;color:#577568}h1{font-size:clamp(3.2rem,5.55vw,5.15rem);line-height:1.21;letter-spacing:-.055em;margin:25px 0}em{font-family:Arial,sans-serif;font-style:normal;color:var(--mint)}p{color:var(--muted);margin:18px 0;line-height:1.95}.intro p{font-size:1.12rem;max-width:26em}.buttons{gap:12px;flex-wrap:wrap;margin:36px 0 14px}.cta,.mac{height:50px;gap:10px;padding:0 23px;font-size:1rem;font-weight:600;border-radius:10px}.cta{background:var(--mint);color:#0a3122}.cta:hover{color:#103a2c;background:#b9ffdd}.mac{border:1px solid #455351;background:#1f2928}small{font-size:.83rem;color:#99a9a7}small a,.textlink,.links a,footer a{color:var(--mint);text-decoration:underline;text-underline-offset:5px;text-decoration-color:#46705c}
-.play{min-width:0;position:relative;padding:0 4%}.play:before{content:"";position:absolute;inset:-7% -5% 24%;background:radial-gradient(ellipse,#25443988,transparent 67%),radial-gradient(#60827780 1.1px,transparent 1.2px) 50%/20px 20px;mask-image:radial-gradient(ellipse,#000 40%,transparent 72%);pointer-events:none}.board{aspect-ratio:5/3;position:relative;container-type:inline-size;user-select:none}.wires{position:absolute;width:100%;inset:0}.key{position:absolute;width:29%;height:32%;transform:rotate(-9deg);border-radius:16% / 24%;box-shadow:inset 0 1px 2px #fff9,inset 1px -3px 4px #0005,0 8px 1px #0b1111,0 20px 24px #0009;transition:translate .14s,filter .14s;touch-action:manipulation;-webkit-touch-callout:none;font:600 5.1cqw/1.1 "Segoe UI",sans-serif;letter-spacing:-.05em}.key span{position:absolute;inset:2% 5% 16%;display:flex;align-items:center;justify-content:center;border-radius:14%/23%;box-shadow:inset 0 2px 1px #fff9,inset 0 -2px 2px #0002,0 2px 2px #0002}.key:hover{filter:brightness(1.09)}.offwhite,.offwhite:hover{top:5%;left:8%;color:#243531;background:linear-gradient(100deg,#919d97,#b4bfb7 9% 89%,#7c8b85)}.offwhite span{background:linear-gradient(#e8ece6,#fafff8)}.graphite,.graphite:hover{top:5%;right:8%;transform:rotate(9deg);color:#f1f7f4;background:linear-gradient(100deg,#293435,#445151 10% 85%,#202928)}.graphite span{background:linear-gradient(#495758,#576664);box-shadow:inset 0 2px 1px #ffffff40,0 2px 2px #0004}.mint,.mint:hover{left:24%;top:58%;width:52%;height:35%;border-radius:9%/22%;transform:rotate(-3deg);background:linear-gradient(100deg,#439a79,#65c798 12% 90%,#318260);color:#143e31;font-size:5.4cqw}.mint span{inset:2% 3% 16%;border-radius:8%/22%;background:linear-gradient(#8ee8ba,#aaffd1)}.mint i{position:absolute;right:8%;top:19%;height:6%;width:7%;border-radius:5px;background:#418365}.key:active,.key.down{translate:0 7px;filter:brightness(1.16);box-shadow:inset 0 -3px 6px #0004,0 3px 0 #0b1111,0 8px 14px #0008}.down i{background:#fff}.hint{font-size:.9rem;text-align:center;color:#a9b7b5;margin:18px 0}.hint b{color:var(--mint)}
+.intro{container-type:inline-size}.intro h1{font-size:10.25cqw;letter-spacing:-.045em;line-height:1.35;margin:22px 0}.intro b{color:#f1f7f5}.intro p{margin:12px 0;line-height:1.8}
+.play{min-width:0;position:relative;isolation:isolate;padding:0 3% 6px}.play:before{content:"";position:absolute;inset:14% -5% -4%;background:radial-gradient(ellipse,#25443999,transparent 69%),radial-gradient(#60827780 1.1px,transparent 1.2px) 50%/20px 20px;mask-image:radial-gradient(ellipse,#000 45%,transparent 76%);pointer-events:none;z-index:-1}
+.play .code{position:relative;padding:36px 6%;line-height:2.04;background:radial-gradient(ellipse at 61% 44%,#34595170,transparent 78%)}.glass{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:116px;height:92px;border:1px solid #ffffff35;border-radius:18px;background:rgba(20,23,24,.79);backdrop-filter:blur(5px);box-shadow:inset 0 1px #ffffff13,0 12px 24px #0004;color:white;font:600 2.7rem/1 "Microsoft YaHei UI","PingFang SC",sans-serif;pointer-events:none}.glass[hidden]{display:none}
+.board{display:grid;grid-template-columns:1fr 1.13fr;gap:7%;padding:36px 4% 18px;user-select:none;container-type:inline-size}.demoKey{display:grid;gap:21px;text-align:center;color:#ccdbd7;font-size:.93rem}
+.key{position:relative;width:100%;height:20cqw;min-height:62px;max-height:92px;border-radius:11%/24%;box-shadow:inset 0 1px 2px #fff9,inset 1px -3px 4px #0005,0 7px 1px #0b1111,0 16px 18px #0007;transition:translate .14s,filter .14s;touch-action:manipulation;-webkit-touch-callout:none;font:600 clamp(1rem,5.1cqw,1.55rem)/1.1 "Segoe UI",sans-serif;letter-spacing:-.04em}.key span{position:absolute;inset:2% 4% 16%;display:flex;align-items:center;justify-content:center;border-radius:9%/22%;box-shadow:inset 0 2px 1px #fff9,inset 0 -2px 2px #0002,0 2px 2px #0002}.key:hover{filter:brightness(1.08)}.offwhite,.offwhite:hover{color:#243531;background:linear-gradient(100deg,#919d97,#b4bfb7 9% 89%,#7c8b85)}.offwhite span{background:linear-gradient(#e8ece6,#fafff8)}.mint,.mint:hover{background:linear-gradient(100deg,#439a79,#65c798 12% 90%,#318260);color:#143e31}.mint span{background:linear-gradient(#8ee8ba,#aaffd1)}.mint i{position:absolute;right:8%;top:16%;height:6%;width:7%;border-radius:5px;background:#418365}.key:active,.key.down{translate:0 6px;filter:brightness(1.14);box-shadow:inset 0 -3px 6px #0004,0 3px 0 #0b1111,0 8px 14px #0008}.down i{background:#fff}
+.quick{display:flex;align-items:center;justify-content:center;gap:16px;color:var(--muted);font-size:.875rem}.quick button{border-bottom:1px solid #638875;color:var(--mint)}.quick .down{background:#365347}.quick span{font-size:.8rem}
+@media(max-width:620px){.demoKey{font-size:.82rem}.play .code{padding:18px 4%}.board{padding:24px 1% 14px;gap:5%}.play .glass{width:92px;height:76px;font-size:2.1rem}.play .status{font-size:.8rem}.intro h1{margin:14px 0}.hero .intro p{line-height:1.65}.play .status b{padding:4px 8px}.play #ime{padding-right:8px}}
 .editor{background:#19201f;border:1px solid #34423f;border-radius:14px;overflow:hidden;box-shadow:0 16px 35px #0002;font:1rem/1.5 Consolas,monospace}.bar{font-size:.83rem;color:var(--muted);background:#202927;padding:8px 16px}.dots{font-size:.76rem;color:#70857d}.code{padding:12px 20px}.code s{text-decoration:none;color:#7c9389;margin-right:24px}.code strong{color:#c6abfd;font-weight:400}.code b,#sample{color:#9abbad}#cursor{display:inline-block;width:2px;height:1.1em;vertical-align:middle;background:var(--mint)}.status{font-size:.9rem;color:#d6eee6;background:#27332f;gap:14px}.status b{background:var(--mint);color:#17382b;padding:4px 14px}#ime{margin-left:auto;padding-right:14px}.guide,article,.install,footer{border-top:1px solid var(--line);padding:74px 0}.guide p{max-width:28em}h2{font-size:clamp(1.65rem,3vw,2.6rem);margin:.35em 0;line-height:1.35;letter-spacing:-.04em}summary{padding:19px 0;list-style:none}summary:after{content:"+";float:right;color:var(--mint);font-size:1.25rem}details[open] summary:after{content:"−"}summary::-webkit-details-marker{display:none}details{border-bottom:1px solid var(--line)}details p{margin:0 0 22px}kbd{border:1px solid #455450;background:#1d2724;padding:5px 9px;border-radius:6px;color:var(--mint);font:1rem Consolas,monospace}article p,.install p{max-width:49em;font-size:1.08rem}.links{gap:12px 24px;flex-wrap:wrap}footer{padding:32px 0;color:var(--muted)}
-@media(max-width:920px){.hero,.guide{grid-template-columns:1fr;gap:40px}.hero{padding-top:48px}.intro,.play{margin:auto;width:min(100%,560px)}.intro p{max-width:none}h1{font-size:clamp(2.8rem,10.7vw,4.4rem)}.guide p{max-width:none}.play{padding:0}nav{gap:20px}}@media(max-width:620px){nav a:nth-child(2),nav a:first-child{display:none}header{height:68px}.logo{font-size:1.25rem}.intro p{font-size:1rem}.buttons{gap:8px;margin:25px 0 12px}.cta,.mac{padding:0 12px;font-size:.9rem;height:46px}.wrap{width:90%}.hero,.guide,article,.install{padding:42px 0}.hero{gap:28px}.status{gap:8px;font-size:.83rem}.editor{font-size:.92rem}.code{padding:12px}.code s{margin-right:14px}.hint{margin:14px 0}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}</style>
+@media(max-width:920px){.hero,.guide{grid-template-columns:1fr;gap:40px}.hero{padding-top:48px}.intro,.play{margin:auto;width:min(100%,560px)}.intro p{max-width:none}h1{font-size:clamp(2.8rem,10.7vw,4.4rem)}.guide p{max-width:none}.play{padding:0}nav{gap:20px}}@media(max-width:620px){nav a:nth-child(2),nav a:first-child{display:none}header{height:68px}.logo{font-size:1.25rem}.intro p{font-size:1rem}.buttons{gap:8px;margin:25px 0 12px}.cta,.mac{padding:0 12px;font-size:.9rem;height:46px}.wrap{width:90%}.hero,.guide,article,.install{padding:42px 0}.hero{gap:28px}.status{gap:8px;font-size:.83rem}.editor{font-size:.92rem}.code{padding:12px}.code s{margin-right:14px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}</style>
 </head>
 <body>
 <header class="wrap"><a class="logo" href="#home"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1e453b"/><path d="M6 10h8l6 14 6-14h8l-10 21h-8z" fill="#92f0c2"/></svg>VimTip</a>
@@ -17,35 +27,52 @@
 <main id="home">
 <section class="hero wrap" id="demo">
 <div class="intro"><div class="eyebrow">VIMTIP <span>/</span> 键位与输入法助手</div>
-<h1>轻点是 <em>Esc</em>，<br>按住是 <em>Ctrl</em>。</h1>
-<p>把两个常用键放在左手小指旁。写完中文注释，轻点 CapsLock 退出插入模式，同时尝试切回英文。</p>
+<h1><em>中英切换</em>，看得见<br><em>CapsLock</em>，一键两用</h1>
+<p><b>轻点 Shift</b>，在屏幕中央看「中／英」。macOS 风格的半透明提示一闪即隐，视线留在当前行。</p>
+<p><b>轻点 CapsLock</b> 发送 Esc，尝试切回英文。按住当左 Ctrl，松手不会多发一次 Esc。</p>
 <div class="buttons"><a class="cta" href="https://github.com/lywcoder/VimTip/releases/download/v1.2.0/VimTip-1.2.0-Setup-x64.exe"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>下载 Windows 版</a><a class="mac" href="https://github.com/lywcoder/VimTip/raw/refs/heads/main/dist-macos/0.1.0/VimTip-0.1.0-macOS-universal.pkg">下载 macOS 版</a></div>
 <small>Windows 10 / 11 x64 · macOS 13+　<a href="#install">安装与校验</a></small>
 </div>
 <div class="play">
-<div class="board" id="board">
-<svg class="wires" viewBox="0 0 500 300" aria-hidden="true"><path d="M115 114V139Q115 156 132 156H368Q385 156 385 139V114M250 156V195" fill="none" stroke="#66877c" stroke-dasharray="4 5" stroke-width="2"/><circle cx="250" cy="156" r="5" fill="#8de9bb"/></svg>
-<button id="tap" class="key offwhite" aria-label="模拟轻点，发送 Esc"><span>Esc</span></button>
-<button id="hold" class="key graphite" aria-label="模拟按住配合 C，发送 Ctrl 加 C"><span>Ctrl</span></button>
-<button id="caps" class="key mint" aria-label="轻点或按住 CapsLock 试用"><span>CapsLock<i></i></span></button>
-</div>
-<div class="hint">点按或长按上方的 <b>CapsLock</b> 试试</div>
 <div class="editor"><div class="bar"><span class="dots">● ● ●</span><span>main.cpp</span><button id="reset">重置</button></div>
-<div class="code"><div><s>1</s><strong>int</strong> main() {</div><div><s>2</s>　<span id="sample">// 计算最短路径</span><i id="cursor"></i></div><div><s>3</s>　<strong>return</strong> <b>0</b>;</div><div><s>4</s>}</div></div>
-<div class="status" aria-live="polite"><b id="mode">INSERT</b><span id="result">等待按键</span><span id="ime">中</span></div></div>
+<div class="code"><div class="glass" aria-hidden="true" id="hud">中</div><div><s>1</s><strong>int</strong> main() {</div><div><s>2</s>　<span id="sample">// 计算最短路径</span><i id="cursor"></i></div><div><s>3</s>　<strong>return</strong> <b>0</b>;</div><div><s>4</s>}</div></div>
+<div class="status" aria-live="polite"><b id="mode">INSERT</b><span id="result">中英提示预览</span><span id="ime">中</span></div></div>
+<div class="board">
+<div class="demoKey"><button class="key offwhite" id="shift" aria-label="Shift 模拟切换中英文"><span>⇧ Shift</span></button><span>轻点看「中／英」</span></div>
+<div class="demoKey"><button class="key mint" id="caps" aria-label="轻点或长按 CapsLock 试用"><span>CapsLock<i></i></span></button><span>轻点 Esc · 按住 Ctrl</span></div>
+</div>
+<div class="quick"><button id="tap">试试 Esc</button><button id="hold">试试 Ctrl + C</button><span>网页模拟</span></div>
 </div></section>
-<section class="guide wrap" id="guide"><div><div class="eyebrow">使用指南</div><h2>小指不用离开主键区</h2><p>演示只响应网页里的按钮。桌面版在后台工作，短按阈值默认为 260 毫秒。输入法反馈取决于系统及输入法支持。</p><a class="textlink" href="https://github.com/lywcoder/VimTip/blob/main/docs/windows.md">查看 Windows 图文教程</a></div>
+<section class="guide wrap" id="guide"><div><div class="eyebrow">使用指南</div><h2>不看任务栏，也知道下一笔是中文还是英文</h2><p>在桌面版「屏幕提示」中开启输入法状态。每台显示器中央都会短暂显示可识别的状态，默认 650 毫秒，可调至 100–5000 毫秒。半透明提示不抢走输入焦点。</p><p>网页只模拟操作，不改变系统键位或输入法。试试先点两次 Shift，再点一下 CapsLock。</p><a class="textlink" href="https://github.com/lywcoder/VimTip/blob/main/docs/windows.md">查看 Windows 图文教程</a></div>
 <div class="rows">
-<details open><summary><kbd>CapsLock</kbd> 轻点</summary><p>在 Vim 插入模式下轻点，发送 Esc。片刻后按 j 或 k 就可以上下移动。按物理 Esc 是否切英文也能单独设置。</p></details>
+<details open><summary><kbd>Shift</kbd> 查看中英文</summary><p>单独按下再松开。切换由输入法或系统处理，VimTip 负责显示结果。macOS 读取输入源，部分第三方输入法的内部模式无法识别。状态未知时会跳过提示。</p></details>
+<details><summary><kbd>CapsLock</kbd> 轻点</summary><p>在 Vim 插入模式下轻点，发送 Esc。片刻后按 j 或 k 就可以上下移动。按物理 Esc 是否切英文也能单独设置。</p></details>
 <details><summary><kbd>CapsLock</kbd> + <kbd>C</kbd> 组合</summary><p>按下 CapsLock 时左 Ctrl 已生效，快速组合也不会额外发送 Esc。在 Windows 试打区选中文字后试试复制。macOS 发送的是 Control，常规复制仍用 ⌘C。</p></details>
 <details><summary><kbd>Shift</kbd> + <kbd>CapsLock</kbd> 大小写</summary><p>按住 Shift，再按 CapsLock，松开两键可切换大小写。反过来按是 Ctrl + Shift。只轻点 Shift 时，可看到输入法能识别的中英文状态。</p></details>
 </div></section>
-<article id="story" class="wrap"><div class="eyebrow">开发手记　/　LYWCODER</div><h2>写完中文注释，我想直接按 j</h2><p>在 Neovim 里写完一行中文注释，我习惯按 Esc，再敲 j 去下一行。可有时光标没动，屏幕上却多了一个拼音候选框。退出插入模式和切换输入法，原来是两件事。</p><p>我把每天开机都要启动的 AutoHotkey 脚本做成了 VimTip。最花心思的地方是那个很快的 Ctrl + C。哪怕两键在 260 毫秒内就已松开，只要组合成立，就不该再发一次 Esc。</p><a class="textlink" href="https://github.com/lywcoder/VimTip/blob/main/docs/story.md">读完整开发手记</a></article>
-<section class="wrap install" id="install"><h2>安装前须知</h2><p>Windows 1.2.0 安装包尚未签名。请核对同版本的 SHA-256，更新前退出旧版。macOS 0.1.0 通用包尚未公证，使用时需要辅助功能与输入监控权限。</p><div class="links"><a href="https://github.com/lywcoder/VimTip/releases/tag/v1.2.0">Windows 发行包与校验值</a><a href="https://github.com/lywcoder/VimTip/blob/main/docs/macos.md">macOS 安装指南</a><a href="https://github.com/lywcoder/VimTip/blob/main/PRIVACY.md">隐私说明</a></div></section>
+<article id="story" class="wrap"><div class="eyebrow">开发手记　/　LYWCODER</div><h2>按完 Shift，眼睛还留在这一行</h2><p>写中文注释前，我常常得看一眼任务栏，确认刚才那下 Shift 有没有切成功。写完按 Esc 再敲 j，又可能碰到拼音候选框。一个是看不清当前状态，一个是退出插入模式后还得切回英文。</p><p>我把每天开机都用的脚本做成了 VimTip。切换时，让「中／英」浮在屏幕中央一小会儿。写完后，用小指轻点 CapsLock 退出插入模式，按住它又能配合其他键使用 Ctrl。</p><a class="textlink" href="https://github.com/lywcoder/VimTip/blob/main/docs/story.md">读完整开发手记</a></article>
+<section class="wrap install" id="install"><h2>安装前须知</h2><p>Windows 1.2.0 安装包尚未签名。请核对同版本的 SHA-256，更新前退出旧版。macOS 0.1.0 通用包尚未公证，使用时需要辅助功能与输入监控权限。</p><div class="links"><a href="https://github.com/lywcoder/VimTip/releases/tag/v1.2.0">Windows 发行包与校验值</a><a href="https://github.com/lywcoder/VimTip/blob/main/docs/macos.md">macOS 安装指南</a><a href="https://github.com/lywcoder/VimTip/blob/main/PRIVACY.md">隐私说明</a><a href="https://lywcoder.github.io/VimTip/index.html" download="VimTip-Demo.html">保存离线演示</a></div></section>
 </main><footer class="wrap">VimTip　·　lywcoder <a href="https://github.com/lywcoder/VimTip/issues/new">反馈问题</a></footer>
 <script>const el=id=>document.getElementById(id);
 const caps=el('caps'),tap=el('tap'),hold=el('hold');
-let start=null,timer,flash,pointer;
+const shift=el('shift'),hud=el('hud');
+let start=null,timer,flash,pointer,hide,priorMode;
+function dismiss(){clearTimeout(hide);hud.hidden=true}
+function preview(label){
+  dismiss();
+  hud.textContent=label;hud.hidden=false;
+  hide=setTimeout(dismiss,650);
+}
+shift.onclick=()=>{
+  if(start!==null)return;
+  const next=el('ime').textContent==='中'?'英':'中';
+  const mode=el('mode').textContent==='NORMAL'?'NORMAL':'INSERT';
+  clear();
+  shift.classList.add('down');
+  flash=setTimeout(()=>shift.classList.remove('down'),220);
+  show(mode,next==='中'?'中文输入 · 650 ms':'英文输入 · 650 ms',next);
+  preview(next);
+};
 function show(mode,message,ime){
   el('mode').textContent=mode;
   el('result').textContent=message;
@@ -53,31 +80,33 @@ function show(mode,message,ime){
   el('cursor').style.width=mode==='NORMAL'?'9px':'2px';
 }
 function clear(){
-  clearTimeout(timer);clearTimeout(flash);
+  dismiss();clearTimeout(timer);clearTimeout(flash);
   start=null;pointer=null;
-  for(const key of [caps,tap,hold])key.classList.remove('down');
+  for(const key of [caps,tap,hold,shift])key.classList.remove('down');
   el('sample').style.background='';
 }
 function reset(){clear();show('INSERT','等待按键','中')}
 function play(key){
   clear();key.classList.add('down');
-  flash=setTimeout(()=>key.classList.remove('down'),420);
+  if(key===tap)caps.classList.add('down');
+  flash=setTimeout(()=>{key.classList.remove('down');caps.classList.remove('down')},420);
   if(key===tap) show('NORMAL','Esc · 已退出插入模式','英');
   else{
     el('sample').style.background='#365347';
-    show('CTRL+C','模拟在 Windows 复制','中');
+    show('CTRL+C','模拟在 Windows 复制',el('ime').textContent);
   }
 }
 function begin(id){
   if(start!==null)return;
-  pointer=id;start=performance.now();caps.classList.add('down');
-  show('CTRL','按住中 · 左 Ctrl 生效','中');
-  timer=setTimeout(()=>{hold.classList.add('down');show('CTRL','松开只释放 Ctrl','中')},261);
+  priorMode=el('mode').textContent==='NORMAL'?'NORMAL':'INSERT';
+  clear();pointer=id;start=performance.now();caps.classList.add('down');
+  show('CTRL','按住中 · 左 Ctrl 生效',el('ime').textContent);
+  timer=setTimeout(()=>{hold.classList.add('down');show('CTRL','松开只释放 Ctrl',el('ime').textContent)},261);
 }
 function end(id){
   if(start===null||pointer!==id)return;
   if(performance.now()-start<=260)play(tap);
-  else{clear();show('INSERT','已释放 Ctrl · 未发送 Esc','中')}
+  else{clear();show(priorMode,'已释放 Ctrl · 未发送 Esc',el('ime').textContent)}
 }
 caps.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
