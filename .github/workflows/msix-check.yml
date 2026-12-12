@@ -1,0 +1,22 @@
+name: MSIX packaging probe
+on:
+  push:
+    branches: [windows/msix-probe]
+    paths: ['packaging/msix/**', '.github/workflows/msix-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v2
+      - shell: pwsh
+        run: |
+          ./windows/build-runtime.ps1
+          ./windows/installer/build.ps1 -Runtime "$PWD/windows/runtime/bin/AutoHotkey64.exe"
+          ./packaging/msix/verify.ps1
