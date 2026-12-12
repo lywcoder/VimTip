@@ -134,6 +134,7 @@ CaptureReviewPages() {
         CaptureSettingsBmp(folder "\" name ".bmp")
     }
     SelectSettingsPage(1)
+    Ui.Nav[1].Focus()
     if Ui.Height = 660 {
         Ui.Height := FitSettingsHeight(Panel, 600)
         Panel.Show("w940 h" Ui.Height)
