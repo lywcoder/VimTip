@@ -1,8 +1,11 @@
 # VimTip
 
-**轻点 CapsLock 是 Esc，按住是左 Ctrl。** 写完中文注释，轻点一次即可退出 Vim 的插入模式，并尝试切回英文。托盘或菜单栏常驻，支持登录启动。
+**中英切换，看得见。CapsLock，一键两用。** 支持 Windows 和 macOS。
 
-[网页试用](https://lywcoder.github.io/VimTip/) · [English](README.en.md) · [开发手记](docs/story.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY.md)
+- **Shift · 屏幕中央的「中／英」**　单独轻点 Shift，macOS 风格的半透明提示会在每块屏幕中央短暂出现，默认 650 毫秒，不抢输入焦点。切换由输入法或系统处理，VimTip 只显示能识别的状态。
+- **CapsLock · 轻点 Esc，按住 Ctrl**　写完中文注释，轻点退出 Vim 插入模式并尝试切回英文。按住配合其他键就是左 Ctrl，快速组合也不会多发 Esc。
+
+[在线试试 Shift 和 CapsLock](https://lywcoder.github.io/VimTip/) · [English](README.en.md) · [开发手记](docs/story.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY.md)
 
 [![Windows 构建与升级测试](https://github.com/lywcoder/VimTip/actions/workflows/windows-setup.yml/badge.svg?branch=main)](https://github.com/lywcoder/VimTip/actions/workflows/windows-setup.yml)
 [![Release](https://img.shields.io/github/v/release/lywcoder/VimTip)](https://github.com/lywcoder/VimTip/releases)
@@ -19,15 +22,16 @@ Windows 安装包尚未签名，可能出现 SmartScreen 提示。请从 [Releas
 
 macOS 应用采用临时签名，安装包尚未公证。安装后按设置提示授权「辅助功能」和「输入监控」。[macOS 工作总结](dist-macos/0.1.0/工作总结.md)
 
-## 一分钟上手
+## 一分钟试两种操作
 
-[![点击打开网页版按键模拟演示](docs/images/demo/demo.gif)](https://lywcoder.github.io/VimTip/)
+[![点击试用半透明中英文提示和 CapsLock 的两种用法](docs/images/demo/demo.gif)](https://lywcoder.github.io/VimTip/)
 
 *动图取自[网页模拟器](https://lywcoder.github.io/VimTip/)，网页只响应页面中的控件。实际输入法兼容性请在自己的编辑器中验证。*
 
-1. 在 Neovim 中按 `i`，写一句中文注释，轻点 CapsLock，再试试 `j`。
-2. 在 Windows 试打区选中文字，按住 CapsLock 依次按 C、V，最后松开 CapsLock。快速组合也不会再补发 Esc。
-3. 双击托盘图标打开设置。若要临时使用原始键位，从托盘菜单暂停映射。
+1. 在「屏幕提示」预览「中」。回到编辑器，单独轻点 Shift，观察屏幕中央的提示。macOS 读取输入源，部分第三方输入法内部的中英文模式无法识别。
+2. 在 Neovim 中按 `i`，写一句中文注释，轻点 CapsLock，再试试 `j`。
+3. 在 Windows 试打区选中文字，按住 CapsLock 依次按 C、V，最后松开 CapsLock。快速组合也不会再补发 Esc。
+4. 双击托盘图标打开设置。若要临时使用原始键位，从托盘菜单暂停映射。
 
 ## Windows 1.2.0 外观
 
@@ -67,6 +71,6 @@ macOS 的 Ctrl 指 **Control（⌃）**。终端可用 CapsLock＋C 发送 Ctrl�
 
 ## 参与项目
 
-[贡献指南](CONTRIBUTING.md) · [第三方组件与许可](THIRD_PARTY_NOTICES.md) · [安全反馈](SECURITY.md)
+[贡献指南](CONTRIBUTING.md) · [第三方组件与许可](THIRD_PARTY_NOTICES.md) · [安全反馈](SECURITY.md) · [SmartScreen 与微软商店上架指南](docs/microsoft-store.md)
 
 仓库公开提供源码，自有代码的许可状态不变。AutoHotkey 与 PCRE 的许可保留在对应文件中。

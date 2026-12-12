@@ -1,10 +1,13 @@
 # VimTip
 
-Tap **CapsLock** for **Esc**. Hold it for **left Ctrl**. When leaving insert mode, VimTip can also request English input. It is designed for people who switch between Vim commands and Chinese text.
+**See your input mode at a glance. Get Esc and Ctrl on one key.**
 
-[中文](README.md) · [Try the simulator](https://lywcoder.github.io/VimTip/) · [Release history](CHANGELOG.md) · [Source](https://github.com/lywcoder/VimTip)
+- **Shift and the input overlay** · Tap Shift on its own. A translucent, macOS-style **中** (Chinese) or **英** (English) appears in the center of each display for 650 ms by default, without taking focus. Your IME handles switching. VimTip shows the state it can detect. On macOS this reflects the input source, which may differ from a third-party IME’s internal mode.
+- **CapsLock as Esc and Ctrl** · Tap to send Esc and request English input. Hold for left Ctrl. A quick chord never adds a trailing Esc.
 
-[![Interactive demo](docs/images/demo/demo.gif)](https://lywcoder.github.io/VimTip/)
+[中文](README.md) · [Try Shift and CapsLock](https://lywcoder.github.io/VimTip/) · [Release history](CHANGELOG.md) · [Source](https://github.com/lywcoder/VimTip)
+
+[![Simulated Chinese and English overlays, then CapsLock taps and chords](docs/images/demo/demo.gif)](https://lywcoder.github.io/VimTip/)
 
 ## Install
 
@@ -14,6 +17,8 @@ Tap **CapsLock** for **Esc**. Hold it for **left Ctrl**. When leaving insert mod
 The desktop UI and simulator use Chinese labels. The simulator only handles its own controls.
 
 ## Try it
+
+Click Shift twice in the web demo to see both indicators. Tap CapsLock to leave insert mode, then hold it to see Ctrl engage. The demo does not change your system settings.
 
 | Gesture | Result |
 | --- | --- |
