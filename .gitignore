@@ -2,3 +2,5 @@ VimTip-*-Windows-x64/
 Archive/
 VimTip-0.1.0-macOS-source/
 VimTip-0.1.0-macOS-source.zip
+/windows/build/
+/windows/runtime/
