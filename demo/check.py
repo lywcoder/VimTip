@@ -7,7 +7,7 @@ from PIL import Image
 out = Path("demo-shots")
 out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(channel='chrome')
     page = browser.new_page(reduced_motion='reduce')
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
