@@ -40,7 +40,7 @@ OpenPanel(*) {
             Ui.Nav.Push(nav)
         }
         g.SetFont(PanelFont(10) " norm")
-        Ui.Appearance := g.AddButton("x14 y510 w180 h38", "外观　" ["深色", "浅色", "跟随系统"][Pref.Theme+1])
+        Ui.Appearance := g.AddButton("x14 y510 w180 h38", "外观　" . ["深色", "浅色", "跟随系统"][Pref.Theme+1])
         AttachSettingsPaint(Ui.Appearance.Hwnd, 10)
         Ui.Appearance.OnEvent("Click", ChangeAppearance)
         g.SetFont(PanelFont(9) " norm c" PanelHex("A4B1B7"))
