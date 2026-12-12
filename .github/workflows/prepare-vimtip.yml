@@ -1,21 +1,46 @@
-name: Inspect Windows runtime sources
+name: Prepare versioned AutoHotkey source
 on:
   push:
     branches: [windows/release-1.1.3]
     paths: ['.github/workflows/prepare-vimtip.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
-  inspect:
+  prepare:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
-      - name: Read build requirements
+      - uses: actions/checkout@v5
+      - name: Carry forward the licensed runtime and update version resources
+        shell: python
+        run: |
+          import io, pathlib, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile('VimTip-1.1.2-Windows-x64.zip') as outer:
+              with zipfile.ZipFile(io.BytesIO(outer.read('VimTip-1.1.2-Source.zip'))) as original:
+                  data = original.read('VimTip/runtime-source.zip')
+          with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile('windows/runtime-source.zip','w') as dest:
+              for entry in src.infolist():
+                  content = src.read(entry)
+                  if entry.filename.endswith('AutoHotkey.rc'):
+                      for enc in ['ascii','utf-16-le']:
+                          content = content.replace('1,1,2,0'.encode(enc),'1,1,3,0'.encode(enc))
+                          content = content.replace('1.1.2'.encode(enc),'1.1.3'.encode(enc))
+                      assert any('1,1,3,0'.encode(enc) in content for enc in ('ascii','utf-16-le'))
+                  if entry.filename=='BUILD.md':
+                      content=content.replace(b'Visual Studio 2026',b'Visual Studio 2022').replace(b'v145',b'v143')
+                  dest.writestr(entry,content)
+      - name: Save the runtime source
         shell: pwsh
         run: |
-          Expand-Archive VimTip-1.1.2-Windows-x64.zip release
-          Expand-Archive release/VimTip-1.1.2-Source.zip original
-          Expand-Archive original/VimTip/runtime-source.zip runtime
-          Get-ChildItem runtime
-          Get-ChildItem runtime -Recurse -Filter BUILD.md | Get-Content
-          Get-ChildItem runtime -Recurse -Include *.rc,*.h,*.vcxproj,*.md | Select-String -Pattern '1\.1\.2|1,1,2|VimTip' | Select-Object -First 30
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add windows/runtime-source.zip
+          git commit -m "携带 AutoHotkey 2.0.21 和 PCRE 源码，更新 VimTip 版本资源"
+          git push origin HEAD:refs/heads/windows/release-1.1.3
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build and check
+        shell: pwsh
+        run: |
+          ./windows/build-runtime.ps1
+          ./windows/installer/build.ps1 -Runtime "$PWD/windows/runtime/bin/AutoHotkey64.exe"
+          ./windows/tests/verify.ps1
