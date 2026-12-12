@@ -1,58 +1,75 @@
-# VimTip for Windows
+# VimTip 1.1.3 Windows 使用教程
 
-[返回项目首页](../README.md) · [macOS 指南](macos.md)
+适用于 Windows 10 和 Windows 11 x64。安装程序自带 AutoHotkey v2 运行时。Windows 版使用深色侧栏，绿色竖线标记当前页面。屏幕可用高度较小时，窗口会自动收紧间距。
 
-## 安装与上手
+## 安装和升级
 
-1. 下载并解压 [VimTip 1.1.2 Windows x64](../VimTip-1.1.2-Windows-x64.zip?raw=true)。运行其中的 `VimTip-1.1.2-Setup-x64.exe`。安装包自带 AutoHotkey 运行时，按当前用户安装，可选择创建桌面快捷方式。
-2. 从开始菜单打开 **VimTip**。在「键位与测试」的试打区选中文字，按住 CapsLock，依次按 C、V。单独轻点 CapsLock 会发送 Esc，测试页会显示识别结果、耗时和输入法反馈。
-3. 在「常规」打开「登录 Windows 时启动」。关闭设置窗口后程序继续驻留。双击托盘里的绿色 **V** 重新打开设置，右键菜单可暂停或退出。
+1. 下载 [Setup 安装程序](https://github.com/lywcoder/VimTip/raw/refs/heads/main/dist-windows/1.1.3/VimTip-1.1.3-Setup-x64.exe)。如果拿到的是 [完整发行包](https://github.com/lywcoder/VimTip/raw/refs/heads/main/dist-windows/1.1.3/VimTip-1.1.3-Windows-x64.zip)，先解压，再双击 `VimTip-1.1.3-Setup-x64.exe`。
+2. 初次安装时按需勾选「创建桌面快捷方式」，点击「安装」。已安装 1.1.2 的用户直接点击「更新」。使用过预览版时，可先在托盘中退出预览版。若安装向导检测到 VimTip 正在运行，松开组合键，再确认退出。
+3. 保持「安装完成后打开 VimTip」选中，或从开始菜单启动。程序按当前用户安装在 `%LOCALAPPDATA%\Programs\VimTip`。
+4. 关闭设置窗口后，映射继续在后台工作。双击托盘里的绿色 **V** 重开设置。右键菜单可暂停映射、切换登录启动或退出。
 
-适用于 **Windows 10／11 x64**。完整键位见[默认键位表](../README.md#默认键位)。
+## 用一分钟试试按键
 
-## 设置与输入法
+1. 在「键位与测试」的试打区选中文字，按住 CapsLock，依次按 C、V，再松开 CapsLock。试打区应完成复制和粘贴，识别结果显示「Ctrl 组合」。
+2. 在 Vim 或 Neovim 按 `i` 进入插入模式，输入中文后轻点 CapsLock。VimTip 发送 Esc 并尝试切英文。回到设置页可查看这次操作的耗时和输入法反馈。
+3. 按住 Shift，再按 CapsLock，等两个键都放开后查看 **A／a** 提示。需要 Ctrl＋Shift 时，先按 CapsLock，再按 Shift。
 
-| 页面 | 可调整内容 |
-| --- | --- |
-| 键位与测试 | 短按阈值 **50–1000 毫秒**，默认 **260 毫秒**。分别控制轻点 CapsLock 和按物理 Esc 是否切英文。 |
-| 屏幕提示 | 独立开关和预览中／英、A／a。提示显示在各显示器中央，停留 **100–5000 毫秒**，默认 **650 毫秒**。 |
-| 常规 | 登录自启、暂停或恢复映射、查看配置路径、恢复默认设置、还原已备份的旧脚本启动项。 |
+![键位与测试](images/windows/keyboard.png)
 
-修改按键和提示选项后点击「应用设置」。登录启动选项即时生效。设置文件位于 `%APPDATA%\VimTip\settings.ini`。
+截图来自独立自测，左下角显示「键位映射已暂停」。日常使用时若看到此状态，可在「常规」点击「恢复键位映射」。
 
-单按 Shift 的切换动作由输入法处理。VimTip 读取前台应用的输入法状态，无法确认时显示「未知」或「未确认切换」，并跳过相应的屏幕提示。遇到这种情况，可以先确认当前输入法是否启用了单按 Shift 切换中英文。
+## 自定义设置
 
-## 升级、卸载与旧脚本
+| 页面 | 设置 | 生效时间 |
+| --- | --- | --- |
+| 键位与测试 | 短按阈值为 50–1000 毫秒，默认 260 毫秒。轻点 CapsLock 和按物理 Esc 后是否切英文可分别选择。 | 点击「应用设置」 |
+| 屏幕提示 | 输入法状态「中／英」和系统大小写「A／a」分别开关。停留时长为 100–5000 毫秒，默认 650 毫秒。 | 预览采用当前输入值。点击「应用设置」后保存 |
+| 常规 | 登录 Windows 时启动、暂停或恢复键位映射 | 立即生效 |
+| 常规 | 恢复默认参数 | 先填入默认值，点击「应用设置」后保存 |
 
-- 再次运行新版安装程序即可覆盖更新。默认安装目录为 `%LOCALAPPDATA%\Programs\VimTip`。更新会沿用个人配置，并更新已启用的 VimTip 自启快捷方式。从便携版迁移时，先松开组合键并退出旧实例。
-- 如果启动文件夹里有指向用户主目录下 `config.ahk` 的快捷方式，开启登录自启时可以按提示备份并切换。如需切回，在「常规」选择「还原旧版登录启动项」。
-- 在 Windows「设置 → 应用」中卸载。卸载会清理应用和快捷方式，保留个人配置。如果存在旧脚本启动项备份，可以在卸载窗口选择还原。
+![屏幕提示和预览](images/windows/hud.png)
+
+点击开关旁的文字也能切换选项。键盘操作时，用 Tab 切换控件，方向键选择侧栏页面，空格切换当前开关。
+
+![常规设置](images/windows/general.png)
+
+个人设置保存在 `%APPDATA%\VimTip\settings.ini`。升级时会沿用已有配置，并把 VimTip 创建的自启快捷方式指向安装目录。
+
+## 常见问题
+
+**单按 Shift 后没有出现「中／英」怎么办？**
+
+确认输入法已启用单按 Shift 切换中英文，在目标应用中单独按下并松开 Shift。若输入法未提供可靠的状态，测试区会显示「未知」或「未确认切换」，相应的提示会跳过。可先在「屏幕提示」点击预览，检查各显示器中央能否正常显示。
+
+**旧版 config.ahk 如何迁移？**
+
+如果启动文件夹有指向用户主目录下 `config.ahk` 的快捷方式，在「常规」打开登录启动后，按提示备份并切换。需要还原时，点击「还原旧版登录启动项」，下次登录时生效。只有已备份启动项时，该按钮才可用。
+
+**怎样卸载？**
+
+在 Windows「设置 → 应用」中找到 VimTip，选择「卸载」。卸载会清理程序与相关快捷方式，保留个人配置。若已备份旧脚本启动项，可以勾选还原。
 
 ## 从源码运行与构建
 
-发行 ZIP 内含 `VimTip-1.1.2-Source.zip`。再解压一次即可得到以下文件。
+下载 [完整源码 ZIP](https://github.com/lywcoder/VimTip/raw/refs/heads/main/dist-windows/1.1.3/VimTip-1.1.3-Source.zip)，解压后进入 `windows`。也可以直接使用仓库中的 [windows 目录](https://github.com/lywcoder/VimTip/tree/main/windows)。调试界面时，先退出托盘里的 VimTip，再用 AutoHotkey v2 打开 `src\VimTip.ahk`。
 
-| 位置 | 用途 |
+构建 x64 安装器需要 Python 3、Visual Studio 2022 的 C++ 桌面开发组件、v143 工具集、ATL/MFC、Windows SDK 10.0.26100.0 和 .NET Framework 4.x 的 C# 编译器。在 VS 2022 Developer PowerShell 中进入 `windows` 目录并执行以下命令。
+
+```powershell
+.\build-runtime.ps1
+.\installer\build.ps1 -Runtime "$PWD\runtime\bin\AutoHotkey64.exe"
+.\tests\verify.ps1
+```
+
+第一步解压 `runtime-source.zip` 并编译带 VimTip 图标的 AutoHotkey 2.0.21。第二步在 `build\` 生成 `VimTip.exe`、`Uninstall.exe` 和 `VimTip-1.1.3-Setup-x64.exe`。第三步使用临时目录测试设置、按键判定、屏幕提示和安装逻辑。云端工作流另用一次性 Windows 用户测试真实安装向导。
+
+| 文件 | 作用 |
 | --- | --- |
-| `src/VimTip.ahk`、`src/Core.ahk` | 入口、全局按键判定和输入法逻辑 |
-| `src/Panel.ahk`、`src/Widgets.ahk`、`src/Hud.ahk` | 托盘、设置控件和屏幕提示 |
-| `src/Settings.ahk`、`src/Startup.ahk` | 配置与自启迁移 |
-| `installer/`、`tests/` | C# 安装器、构建脚本和测试 |
+| `src/VimTip.ahk`、`src/Core.ahk` | 程序入口、热键和输入法处理 |
+| `src/Panel.ahk`、`src/Widgets.ahk`、`src/Hud.ahk` | 设置窗口、控件绘制与多屏提示 |
+| `src/Settings.ahk`、`src/Startup.ahk` | 设置保存、启动项迁移与恢复 |
+| `installer/`、`tests/` | C# 安装器、卸载器、构建和验证脚本 |
+| `runtime-source.zip`、`AutoHotkey-LICENSE.txt` | 运行时源码、构建说明和许可 |
 
-调试时，先退出已运行的 VimTip，再用 **AutoHotkey v2** 启动 `src/VimTip.ahk`。打包需要 Windows x64、Python 3 和 .NET Framework 4.x 的 C# 编译器。将 `runtime-source.zip` 解压到源码根目录下的 `runtime`，按里面的 `BUILD.md` 构建 AutoHotkey 运行时，再在源码根目录执行：
-
-```powershell
-$runtime = (Resolve-Path '.\runtime\bin\AutoHotkey64.exe').Path
-.\installer\build.ps1 -Runtime $runtime
-```
-
-输出位于 `build\`。下面的命令运行内置自测并读取结果。
-
-```powershell
-$testDir = Join-Path $env:TEMP ("VimTip-test-" + [guid]::NewGuid())
-$app = Start-Process '.\build\VimTip.exe' -ArgumentList "--self-test `"$testDir`"" -Wait -PassThru
-Get-Content (Join-Path $testDir 'result.txt')
-if ($app.ExitCode -ne 0) { throw "VimTip 自测失败，退出码 $($app.ExitCode)" }
-```
-
-如果持有原版 `config.ahk`，可用 `python .\tests\compare.py $runtime 'C:\path\to\config.ahk'` 对照 22 组模拟输入。AutoHotkey 运行时许可见源码包中的 `AutoHotkey-LICENSE.txt`。
+如持有最初的 `config.ahk`，可以用 `python .\tests\compare.py .\runtime\bin\AutoHotkey64.exe 'C:\path\to\config.ahk'` 对照 22 组模拟输入。反馈问题时，请附系统版本、输入法、应用和按键按下、松开的顺序。
