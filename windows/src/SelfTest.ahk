@@ -89,7 +89,7 @@ SelfTest(root) {
         catch
             rejected := true
         Check(rejected && FileExist(OwnLink()), "保护同名快捷方式")
-        FileAppend("PASS: settings GUI, apply, validation, defaults, persistence, HUD, event view, tray, startup migration, disable, restore, collision guard.", logFile, "UTF-8")
+        FileAppend("PASS: field hit tests, padding focus, text selection and replacement, settings GUI, apply, validation, defaults, persistence, HUD, event view, tray, startup migration, disable, restore, collision guard.", logFile, "UTF-8")
     } catch as err {
         FileAppend("FAIL: " err.Message " at " err.File ":" err.Line "`n" err.Stack, logFile, "UTF-8")
         ExitApp(1)
@@ -130,15 +130,22 @@ CheckSwitchControls() {
 }
 
 
+HitTestField(x, y) {
+    point := Buffer(8)
+    NumPut("int", UiPx(x), "int", UiPx(y), point)
+    DllCall("ClientToScreen", "ptr", Panel.Hwnd, "ptr", point)
+    ; WindowFromPoint respects HTTRANSPARENT on the decorative card behind each edit.
+    return DllCall("WindowFromPoint", "int64", NumGet(point, 0, "int64"), "ptr")
+}
+
 CheckInsetFields() {
     for field in [Ui.Test, Ui.Tap, Ui.Hud] {
         SelectSettingsPage(field.Hwnd = Ui.Hud.Hwnd ? 2 : 1)
         field.GetPos(&x, &y, &w, &h)
-        point := (UiPx(y+h//2) << 32) | UiPx(x+w//2)
-        target := DllCall("ChildWindowFromPointEx", "ptr", Panel.Hwnd, "int64", point, "uint", 1, "ptr")
-        Check(target = field.Hwnd, "输入框中心可直接点击")
-        edge := (UiPx(y+h//2) << 32) | UiPx(x-5)
-        frameHwnd := DllCall("ChildWindowFromPointEx", "ptr", Panel.Hwnd, "int64", edge, "uint", 1, "ptr")
+        Sleep 50
+        target := HitTestField(x+w//2, y+h//2)
+        Check(target = field.Hwnd, "输入框中心可直接点击 " x "," y " actual " target " expected " field.Hwnd " class " WinGetClass("ahk_id " target))
+        frameHwnd := HitTestField(x-5, y+h//2)
         frame := GuiCtrlFromHwnd(frameHwnd)
         Check(frame.EditHwnd = field.Hwnd, "输入框边缘可点击")
         clickPoint := (UiPx(17) << 16) | UiPx(5)
