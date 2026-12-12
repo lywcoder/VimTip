@@ -6,10 +6,64 @@ AddSwitch(guiObj, options, label) {
 }
 
 AddSettingsButton(guiObj, options, label, primary := false) {
-    guiObj.SetFont("s10 norm cE8EDF0")
+    guiObj.SetFont(PanelFont(10) " norm c" PanelHex("E8EDF0"))
     control := guiObj.AddButton(options, label)
     AttachSettingsPaint(control.Hwnd, primary ? 6 : 5)
     return control
+}
+
+AddShortcutHint(g, x, y, label) {
+    hint := g.AddText("x" x " y" y " w84 h28", label)
+    hint.SetFont(PanelFont(10) " norm q5", "Segoe UI")
+    AttachSettingsPaint(hint.Hwnd, 9)
+}
+
+; Keep caret movement, IME composition and selection in the native edit.
+; The surrounding frame handles the extra click area and the fixed unit.
+InsetField(g, x, y, w, h, sample := unset) {
+    numeric := !IsSet(sample)
+    frame := g.AddText("x" x " y" y " w" w " h" h)
+    frame.SetFont(PanelFont(10) " norm q5", "Segoe UI")
+    if numeric {
+        options := "x" (x+10) " y" (y+9) " w" (w-59) " h24 Number Center"
+    } else {
+        options := "x" (x+16) " y" (y+16) " w" (w-32) " h26 Multi WantReturn -VScroll"
+    }
+    edit := g.AddEdit(options " Background" PanelHex("22292E") " -Border -E0x200", numeric ? "" : sample)
+    if numeric
+        edit.SetFont(PanelFont(12) " norm q5 c" PanelHex("EFF6F6"), "Segoe UI")
+    else
+        edit.SetFont(PanelFont(11) " norm q5 c" PanelHex("DFE9ED"), "Microsoft YaHei UI")
+    ; The clickable padding must never intercept a click aimed at the text.
+    DllCall("SetWindowPos", "ptr", frame.Hwnd, "ptr", edit.Hwnd, "int", 0,
+        "int", 0, "int", 0, "int", 0, "uint", 0x13)
+    frame.EditHwnd := edit.Hwnd
+    frame.OnEvent("Click", (*) => edit.Focus())
+    edit.OnEvent("Focus", RefreshField.Bind(frame))
+    edit.OnEvent("LoseFocus", RefreshField.Bind(frame))
+    AttachSettingsPaint(frame.Hwnd, numeric ? 8 : 7)
+    return edit
+}
+
+RefreshField(frame, *) {
+    DllCall("InvalidateRect", "ptr", frame.Hwnd, "ptr", 0, "int", false)
+}
+
+PaintInsetField(frame, dc, w, h, numeric) {
+    ; Clip out the sibling edit, including fractional-DPI rounding at both edges.
+    bounds := Buffer(16)
+    DllCall("GetWindowRect", "ptr", frame.EditHwnd, "ptr", bounds)
+    DllCall("MapWindowPoints", "ptr", 0, "ptr", frame.Hwnd, "ptr", bounds, "uint", 2)
+    DllCall("gdi32\ExcludeClipRect", "ptr", dc, "int", NumGet(bounds, 0, "int"),
+        "int", NumGet(bounds, 4, "int"), "int", NumGet(bounds, 8, "int"), "int", NumGet(bounds, 12, "int"))
+    focused := DllCall("GetFocus", "ptr") = frame.EditHwnd
+    UiShape(dc, 0, 0, w, h, 0, 0x2C3137, 0x2C3137)
+    UiShape(dc, 0, 0, w, h, UiPx(16), 0x22292E, focused ? 0x7BD8B1 : 0x4B575E)
+    if numeric {
+        divider := w-UiPx(45)
+        UiShape(dc, divider, UiPx(12), divider+UiPx(1), h-UiPx(12), 0, 0x455259, 0x455259)
+        UiText(dc, "ms", UiRect(divider, 0, w-UiPx(2), h), 0xABC0C8, true)
+    }
 }
 
 AttachSettingsPaint(hwnd, kind) {
@@ -45,9 +99,12 @@ SettingsWindowProc(hwnd, msg, wp, lp, kind, data) {
     return result
 }
 
-UiPx(n) => Round(n * A_ScreenDPI / 96)
+UiPx(n) => Round(n * Ui.Scale * A_ScreenDPI / 96)
 
-UiColor(rgb) => ((rgb & 255) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 255)
+UiColor(color) {
+    rgb := PanelRgb(color)
+    return ((rgb & 255) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 255)
+}
 
 UiRect(x1, y1, x2, y2) {
     rect := Buffer(16)
@@ -81,12 +138,22 @@ PaintSettingsControl(hwnd, dc, kind) {
         control := GuiCtrlFromHwnd(hwnd)
         fontHandle := SendMessage(0x31, 0, 0, control)
         DllCall("gdi32\SelectObject", "ptr", dc, "ptr", fontHandle)
+        if kind = 7 || kind = 8 {
+            PaintInsetField(control, dc, w, h, kind = 8)
+            return
+        }
+        if kind = 9 {
+            UiShape(dc, 0, 0, w, h, 0, 0x2C3137, 0x2C3137)
+            UiShape(dc, 0, 0, w, h, UiPx(10), 0x353E44, 0x4A575E)
+            UiText(dc, control.Text, rect, 0xD1E0E4, true)
+            return
+        }
         point := Buffer(8)
         DllCall("GetCursorPos", "ptr", point)
         DllCall("ScreenToClient", "ptr", hwnd, "ptr", point)
         hover := NumGet(point, 0, "int") >= 0 && NumGet(point, 0, "int") < w
             && NumGet(point, 4, "int") >= 0 && NumGet(point, 4, "int") < h
-        background := kind = 3 ? 0x1D2125 : (kind >= 5 ? 0x2C3137 : 0x24282D)
+        background := kind = 3 || kind = 10 ? 0x1D2125 : (kind >= 5 ? 0x2C3137 : 0x24282D)
         if kind = 6
             background := 0x24282D
         UiShape(dc, 0, 0, w, h, 0, background, background)
@@ -103,12 +170,13 @@ PaintSettingsControl(hwnd, dc, kind) {
             if selected
                 UiShape(dc, UiPx(1), (h-UiPx(20))//2, UiPx(4), (h+UiPx(20))//2, UiPx(3), 0x7BD8B1, 0x7BD8B1)
             static symbols := Map("键位与测试", 0xE765, "屏幕提示", 0xE7F4, "常规", 0xE713)
-            static symbolFont := DllCall("gdi32\CreateFontW", "int", -UiPx(18), "int", 0,
+            symbolFont := DllCall("gdi32\CreateFontW", "int", -UiPx(18), "int", 0,
                 "int", 0, "int", 0, "int", 400, "uint", 0, "uint", 0, "uint", 0, "uint", 1,
                 "uint", 0, "uint", 0, "uint", 5, "uint", 0, "str", "Segoe MDL2 Assets", "ptr")
             DllCall("gdi32\SelectObject", "ptr", dc, "ptr", symbolFont)
             UiText(dc, Chr(symbols[control.Text]), UiRect(UiPx(14), 0, UiPx(39), h), selected ? 0x7BD8B1 : 0xB6C1C7, true)
             DllCall("gdi32\SelectObject", "ptr", dc, "ptr", fontHandle)
+            DllCall("gdi32\DeleteObject", "ptr", symbolFont)
             UiText(dc, control.Text, UiRect(UiPx(49), 0, w-UiPx(6), h), selected ? 0xE9FFF6 : 0xD1DADC)
         } else if kind = 1 {
             on := control.Value

@@ -4,7 +4,7 @@
 #MaxThreadsBuffer false
 ;@Ahk2Exe-SetName VimTip
 ;@Ahk2Exe-SetDescription VimTip 键位与输入法助手
-;@Ahk2Exe-SetVersion 1.1.3.0
+;@Ahk2Exe-SetVersion 1.2.0.0
 DetectHiddenWindows True
 Suspend(true)
 global CapsCtrlDown := false, SuppressShiftHud := false, KeyboardActionSerial := 0
@@ -41,6 +41,7 @@ OnExit(CleanupKeyboard)
 A_HotkeyInterval := 0
 Suspend(false)
 MakeTray()
+OnMessage(0x1A, OnSystemTheme)
 OnMessage(openMessage, OpenExistingPanel)
 WinSetTitle("VimTip.Engine.1", "ahk_id " A_ScriptHwnd)
 if !(A_Args.Length && A_Args[1] = "--tray")

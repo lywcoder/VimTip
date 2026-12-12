@@ -29,6 +29,8 @@ SelfTest(root) {
         OpenPanel()
         Check(WinExist("ahk_id " Panel.Hwnd), "设置窗口")
         CheckSwitchControls()
+        CheckInsetFields()
+        CheckThemes()
         CaptureReviewPages()
         Ui.Tap.Value := "200"
         Ui.Hud.Value := "430"
@@ -88,7 +90,7 @@ SelfTest(root) {
         catch
             rejected := true
         Check(rejected && FileExist(OwnLink()), "保护同名快捷方式")
-        FileAppend("PASS: settings GUI, apply, validation, defaults, persistence, HUD, event view, tray, startup migration, disable, restore, collision guard.", logFile, "UTF-8")
+        FileAppend("PASS: theme roundtrip, drafts, scale bounds, field hit tests, padding focus, text selection and replacement, settings GUI, apply, validation, defaults, persistence, HUD, event view, tray, startup migration, disable, restore, collision guard.", logFile, "UTF-8")
     } catch as err {
         FileAppend("FAIL: " err.Message " at " err.File ":" err.Line "`n" err.Stack, logFile, "UTF-8")
         ExitApp(1)
@@ -129,6 +131,65 @@ CheckSwitchControls() {
 }
 
 
+CheckThemes() {
+    for dpi in [120, 144, 192] {
+        w := 1920*96/dpi, h := 1040*96/dpi
+        scale := PanelScale(w,h)
+        Check(940*scale <= w-24 && 596*scale <= h-48, "缩放边界 " dpi)
+    }
+    Ui.Tap.Value := 243
+    ShowDraft()
+    Check(InStr(Ui.Note.Text, "未保存"), "草稿提示")
+    ChangeAppearance()
+    LoadPrefs()
+    Check(Pref.Theme = 1 && Ui.Light && Ui.Tap.Value = 243 && Pref.TapMs = 260, "切换浅色时保留草稿")
+    Ui.Tap.Value := 260
+    ShowDraft()
+    folder := EnvGet("VIMTIP_REVIEW_OUTPUT")
+    if folder {
+        DirCreate(folder)
+        Ui.Nav[1].Focus()
+        Sleep 200
+        CaptureSettingsBmp(folder "\light.bmp")
+    }
+    ChangeAppearance()
+    Check(Pref.Theme = 2, "跟随系统")
+    ChangeAppearance()
+    Check(Pref.Theme = 0 && !Ui.Light, "恢复深色")
+}
+
+HitTestField(x, y) {
+    point := Buffer(8)
+    NumPut("int", Round(x*A_ScreenDPI/96), "int", Round(y*A_ScreenDPI/96), point)
+    DllCall("ClientToScreen", "ptr", Panel.Hwnd, "ptr", point)
+    ; WindowFromPoint respects HTTRANSPARENT on the decorative card behind each edit.
+    return DllCall("WindowFromPoint", "int64", NumGet(point, 0, "int64"), "ptr")
+}
+
+CheckInsetFields() {
+    for field in [Ui.Test, Ui.Tap, Ui.Hud] {
+        SelectSettingsPage(field.Hwnd = Ui.Hud.Hwnd ? 2 : 1)
+        field.GetPos(&x, &y, &w, &h)
+        Sleep 50
+        target := HitTestField(x+w//2, y+h//2)
+        Check(target = field.Hwnd, "输入框中心可直接点击 " x "," y " actual " target " expected " field.Hwnd " class " WinGetClass("ahk_id " target))
+        frameHwnd := HitTestField(x-Round(5*Ui.Scale), y+h//2)
+        frame := GuiCtrlFromHwnd(frameHwnd)
+        Check(frame.EditHwnd = field.Hwnd, "输入框边缘可点击")
+        clickPoint := (UiPx(17) << 16) | UiPx(5)
+        SendMessage(0x201, 1, clickPoint, frame)
+        SendMessage(0x202, 0, clickPoint, frame)
+        Sleep 80
+        Check(DllCall("GetFocus", "ptr") = field.Hwnd, "点击内边距获得焦点")
+    }
+    SelectSettingsPage(1)
+    sample := Ui.Test.Value
+    SendMessage(0xB1, 0, -1, Ui.Test)
+    SendMessage(0xC2, true, StrPtr("VimTip 测试"), Ui.Test)
+    Check(Ui.Test.Value = "VimTip 测试", "试打区选择和替换")
+    Ui.Test.Value := sample
+}
+
 ; Review captures are opt-in during the existing isolated self-test.
 CaptureReviewPages() {
     folder := EnvGet("VIMTIP_REVIEW_OUTPUT")
@@ -143,12 +204,19 @@ CaptureReviewPages() {
     }
     SelectSettingsPage(1)
     Ui.Nav[1].Focus()
+    Ui.Test.Focus()
+    Sleep 150
+    CaptureSettingsBmp(folder "\focused.bmp")
+    Ui.Tap.Focus()
+    Sleep 150
+    CaptureSettingsBmp(folder "\number.bmp")
+    Ui.Nav[1].Focus()
     if Ui.Height = 660 {
         Ui.Height := FitSettingsHeight(Panel, 600)
         Panel.Show("w940 h" Ui.Height)
     }
     Ui.Apply.GetPos(, &buttonY, , &buttonHeight)
-    Check(buttonY+buttonHeight <= Ui.Height, "小屏幕显示完整应用按钮")
+    Check(buttonY+buttonHeight <= Round(Ui.Height*Ui.Scale)+1, "小屏幕显示完整应用按钮")
     Sleep 150
     CaptureSettingsBmp(folder "\compact.bmp")
 }

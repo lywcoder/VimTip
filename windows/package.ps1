@@ -1,15 +1,15 @@
 # Package only tracked source and explicitly selected outputs.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$dest = Join-Path $root 'dist-windows\1.1.3'
+$dest = Join-Path $root 'dist-windows\1.2.0'
 $stage = Join-Path $env:RUNNER_TEMP ('VimTip-release-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Force $dest, $stage | Out-Null
-$setup = 'VimTip-1.1.3-Setup-x64.exe'
-$source = 'VimTip-1.1.3-Source.zip'
-$bundle = 'VimTip-1.1.3-Windows-x64.zip'
+$setup = 'VimTip-1.2.0-Setup-x64.exe'
+$source = 'VimTip-1.2.0-Source.zip'
+$bundle = 'VimTip-1.2.0-Windows-x64.zip'
 Copy-Item "$PSScriptRoot\build\$setup" "$dest\$setup"
 $sources = Join-Path $env:RUNNER_TEMP ('VimTip-sources-' + [guid]::NewGuid())
-$files = git -C $root ls-files -- windows docs/windows.md docs/images/windows
+$files = git -C $root ls-files -- THIRD_PARTY_NOTICES.md PRIVACY.md windows docs/windows.md docs/images/windows
 if ($LASTEXITCODE) { throw 'Source listing failed' }
 foreach ($path in $files) {
     $target = Join-Path $sources $path
@@ -20,7 +20,7 @@ Compress-Archive -Path "$sources\*" -DestinationPath "$dest\$source" -Force
 Copy-Item "$dest\$setup", "$dest\$source" $stage
 Copy-Item "$root\docs\windows.md" "$stage\README.md"
 Copy-Item "$root\docs\images" "$stage\images" -Recurse
-Copy-Item "$PSScriptRoot\AutoHotkey-LICENSE.txt" $stage
+Copy-Item "$PSScriptRoot\AutoHotkey-LICENSE.txt", "$root\THIRD_PARTY_NOTICES.md", "$root\PRIVACY.md" $stage
 $hashes = foreach ($name in @($setup,$source)) {
     $hash = (Get-FileHash "$dest\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $name"
