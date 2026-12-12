@@ -24,6 +24,7 @@ OpenPanel(*) {
         g.SetFont("s9 norm c9AA8AE")
         g.AddText("x75 y61 w108 h20 Background1D2125", "键位与输入法")
         g.AddText("x24 y109 w160 h1 Background343B41")
+        g.SetFont("s11 norm cD7E2E4")
         Ui.Nav := []
         for index, name in ["键位与测试", "屏幕提示", "常规"] {
             nav := g.AddRadio("x14 y" (137+(index-1)*54) " w180 h46 " (index=1 ? "Group" : ""), name)
@@ -60,6 +61,7 @@ OpenPanel(*) {
         Panel := g
         FillFields(Pref)
         SelectSettingsPage(1)
+        Ui.Height := FitSettingsHeight(g)
         ; Supported Windows versions use a dark title bar and rounded window frame.
         dark := Buffer(4, 0), corners := Buffer(4, 0)
         NumPut("int", 1, dark), NumPut("int", 2, corners)
@@ -67,7 +69,41 @@ OpenPanel(*) {
         DllCall("dwmapi\DwmSetWindowAttribute", "ptr", g.Hwnd, "uint", 33, "ptr", corners, "uint", 4)
     }
     RefreshStatus()
-    Panel.Show("w940 h660")
+    Panel.Show("w940 h" Ui.Height)
+}
+
+; Leave room for the caption and taskbar on 720p or scaled laptop displays.
+FitSettingsHeight(g, available := unset) {
+    if !IsSet(available) {
+        MonitorGetWorkArea(MonitorGetPrimary(), , &top, , &bottom)
+        available := Floor((bottom-top)*96/A_ScreenDPI) - 48
+    }
+    if available >= 660
+        return 660
+    keyControls := Map()
+    for ctrl in Ui.Pages[1]
+        keyControls[ctrl.Hwnd] := true
+    ; Compact the heading and footer first, then reduce excess space in the event card.
+    for control in g {
+        control.GetPos(&x, &y, &w, &h)
+        if x < 208 {
+            if y >= 565
+                control.Move(, y-64)
+            continue
+        }
+        if y >= 590
+            control.Move(, y-64)
+        else if y >= 125 {
+            if control.Hwnd = Ui.EventCard.Hwnd
+                control.Move(, y-35, , h-15)
+            else
+                control.Move(, y-(y >= 259 && keyControls.Has(control.Hwnd) ? 50 : 35))
+        } else if y = 30
+            control.Move(, 9)
+        else if y = 83
+            control.Move(, 57)
+    }
+    return 596
 }
 
 AddCard(g, x, y, w, h) {
@@ -89,14 +125,14 @@ SettingsEdit(g, options, value := "") {
 }
 
 BuildKeyPage(g) {
-    AddCard(g, 240, 125, 660, 170)
+    Ui.EventCard := AddCard(g, 240, 125, 660, 170)
     PageText(g, "最近一次识别", 262, 143, 600, 22, 9, "A7B2B9")
     Ui.Event := PageText(g, LastEvent, 262, 173, 610, 31, 16, "7BD8B1", true)
     Ui.Context := PageText(g, LastContext, 262, 215, 610, 23, 9, "A7B2B9")
     PageText(g, "按住 CapsLock 作左 Ctrl  ·  先按 Shift 再按 CapsLock 切换大小写", 262, 259, 610, 22, 9, "A7B2B9")
     AddCard(g, 240, 305, 660, 98)
     PageText(g, "试打区", 262, 319, 90, 24, 10, "E8EDF0", true)
-    Ui.Test := SettingsEdit(g, "x262 y351 w612 h32 Multi WantReturn", "选中这行文字，用 Caps+C 和 Caps+V 试试。")
+    Ui.Test := SettingsEdit(g, "x262 y351 w612 h32 Multi WantReturn -VScroll", "选中这行文字，用 Caps+C 和 Caps+V 试试。")
     AddCard(g, 240, 413, 660, 68)
     PageText(g, "CapsLock 短按阈值", 262, 422, 370, 24)
     PageText(g, "50–1000 ms  ·  默认 260 ms", 262, 451, 370, 19, 9, "A7B2B9")

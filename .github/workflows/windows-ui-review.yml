@@ -59,7 +59,7 @@ jobs:
         run: |
           Copy-Item windows/AutoHotkey-LICENSE.txt review-output
           Copy-Item windows/UI-REVIEW.md review-output
-          Compress-Archive -LiteralPath review-output/VimTip-UI-Preview.exe, review-output/AutoHotkey-LICENSE.txt, review-output/UI-REVIEW.md -DestinationPath review-output/VimTip-Windows-Modern-UI-Preview.zip
+          Compress-Archive -Force -LiteralPath review-output/VimTip-UI-Preview.exe, review-output/AutoHotkey-LICENSE.txt, review-output/UI-REVIEW.md -DestinationPath review-output/VimTip-Windows-Modern-UI-Preview.zip
           Get-FileHash review-output/VimTip-Windows-Modern-UI-Preview.zip | Format-List | Out-File review-output/SHA256.txt
       - uses: actions/upload-artifact@v4
         if: always()

@@ -134,6 +134,14 @@ CaptureReviewPages() {
         CaptureSettingsBmp(folder "\" name ".bmp")
     }
     SelectSettingsPage(1)
+    if Ui.Height = 660 {
+        Ui.Height := FitSettingsHeight(Panel, 600)
+        Panel.Show("w940 h" Ui.Height)
+    }
+    Ui.Apply.GetPos(, &buttonY, , &buttonHeight)
+    Check(buttonY+buttonHeight <= Ui.Height, "小屏幕显示完整应用按钮")
+    Sleep 150
+    CaptureSettingsBmp(folder "\compact.bmp")
 }
 
 CaptureSettingsBmp(path) {

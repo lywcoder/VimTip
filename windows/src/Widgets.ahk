@@ -98,10 +98,18 @@ PaintSettingsControl(hwnd, dc, kind) {
         if kind = 3 {
             selected := control.Value
             fill := selected ? 0x303B3B : (hover ? 0x282F34 : 0x1D2125)
-            UiShape(dc, 0, 0, w, h, UiPx(10), fill, fill)
+            focused := DllCall("GetFocus", "ptr") = hwnd
+            UiShape(dc, 0, 0, w, h, UiPx(10), fill, focused ? 0x608F81 : fill)
             if selected
                 UiShape(dc, UiPx(1), (h-UiPx(20))//2, UiPx(4), (h+UiPx(20))//2, UiPx(3), 0x7BD8B1, 0x7BD8B1)
-            UiText(dc, control.Text, UiRect(UiPx(19), 0, w-UiPx(10), h), selected ? 0xE9FFF6 : 0xB6C1C7)
+            static symbols := Map("键位与测试", 0xE765, "屏幕提示", 0xE7F4, "常规", 0xE713)
+            static symbolFont := DllCall("gdi32\CreateFontW", "int", -UiPx(18), "int", 0,
+                "int", 0, "int", 0, "int", 400, "uint", 0, "uint", 0, "uint", 0, "uint", 1,
+                "uint", 0, "uint", 0, "uint", 5, "uint", 0, "str", "Segoe MDL2 Assets", "ptr")
+            DllCall("gdi32\SelectObject", "ptr", dc, "ptr", symbolFont)
+            UiText(dc, Chr(symbols[control.Text]), UiRect(UiPx(14), 0, UiPx(39), h), selected ? 0x7BD8B1 : 0xB6C1C7, true)
+            DllCall("gdi32\SelectObject", "ptr", dc, "ptr", fontHandle)
+            UiText(dc, control.Text, UiRect(UiPx(49), 0, w-UiPx(6), h), selected ? 0xE9FFF6 : 0xD1DADC)
         } else if kind = 1 {
             on := control.Value
             UiShape(dc, 0, 0, w, h, UiPx(12), hover ? 0x30363C : 0x2C3137, 0x3A4148)
@@ -120,7 +128,7 @@ PaintSettingsControl(hwnd, dc, kind) {
             UiShape(dc, 0, 0, w, h, UiPx(10), fill, kind=6 ? fill : 0x4B565F)
             UiText(dc, control.Text, UiRect(UiPx(8), 0, w-UiPx(8), h), !enabled ? 0x768188 : (kind=6 ? 0x16372B : 0xEEF2F4), true)
         }
-        if DllCall("GetFocus", "ptr") = hwnd {
+        if kind != 3 && DllCall("GetFocus", "ptr") = hwnd {
             inset := UiPx(3)
             DllCall("DrawFocusRect", "ptr", dc, "ptr", UiRect(inset, inset, w-inset, h-inset))
         }
