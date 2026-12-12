@@ -125,19 +125,23 @@ SettingsEdit(g, options, value := "") {
 }
 
 BuildKeyPage(g) {
-    Ui.EventCard := AddCard(g, 240, 125, 660, 170)
-    PageText(g, "最近一次识别", 262, 143, 600, 22, 9, "A7B2B9")
-    Ui.Event := PageText(g, LastEvent, 262, 173, 610, 31, 16, "7BD8B1", true)
-    Ui.Context := PageText(g, LastContext, 262, 215, 610, 23, 9, "A7B2B9")
-    PageText(g, "按住 CapsLock 作左 Ctrl  ·  先按 Shift 再按 CapsLock 切换大小写", 262, 259, 610, 22, 9, "A7B2B9")
-    AddCard(g, 240, 305, 660, 98)
-    PageText(g, "试打区", 262, 319, 90, 24, 10, "E8EDF0", true)
-    Ui.Test := SettingsEdit(g, "x262 y351 w612 h32 Multi WantReturn -VScroll", "选中这行文字，用 Caps+C 和 Caps+V 试试。")
+    Ui.EventCard := AddCard(g, 240, 125, 660, 132)
+    PageText(g, "最近一次识别", 262, 143, 600, 22, 10, "AAB9C0")
+    Ui.Event := PageText(g, LastEvent, 262, 170, 610, 32, 16, "7BD8B1", true)
+    Ui.Context := PageText(g, LastContext, 262, 211, 610, 23, 10, "B2C0C7")
+
+    AddCard(g, 240, 267, 660, 136)
+    PageText(g, "试打区", 262, 287, 110, 26, 11, "EFF4F5", true)
+    PageText(g, "复制", 587, 289, 38, 22, 10, "B7C5CB")
+    AddShortcutHint(g, 630, 284, "Caps + C")
+    PageText(g, "粘贴", 750, 289, 38, 22, 10, "B7C5CB")
+    AddShortcutHint(g, 794, 284, "Caps + V")
+    Ui.Test := InsetField(g, 262, 326, 616, 56, "选中这行文字，试试复制和粘贴。")
+
     AddCard(g, 240, 413, 660, 68)
-    PageText(g, "CapsLock 短按阈值", 262, 422, 370, 24)
-    PageText(g, "50–1000 ms  ·  默认 260 ms", 262, 451, 370, 19, 9, "A7B2B9")
-    Ui.Tap := SettingsEdit(g, "x753 y432 w82 h30 Number Center")
-    PageText(g, "ms", 850, 438, 32, 22, 10, "A7B2B9")
+    PageText(g, "CapsLock 短按阈值", 262, 422, 370, 24, 11)
+    PageText(g, "50–1000 ms  ·  默认 260 ms", 262, 451, 370, 20, 9, "B0BDC5")
+    Ui.Tap := InsetField(g, 752, 426, 126, 42)
     g.SetFont("s10 norm cE8EDF0")
     Ui.TapEn := AddSwitch(g, "x240 y491 w326 h76", "轻点 CapsLock 后切英文")
     Ui.EscEn := AddSwitch(g, "x576 y491 w324 h76", "按物理 Esc 后切英文")
@@ -156,8 +160,7 @@ BuildHudPage(g) {
     AddCard(g, 240, 433, 660, 78)
     PageText(g, "提示停留时长", 262, 445, 380, 25)
     PageText(g, "100–5000 ms  ·  默认 650 ms", 262, 477, 380, 22, 9, "A7B2B9")
-    Ui.Hud := SettingsEdit(g, "x753 y455 w82 h30 Number Center")
-    PageText(g, "ms", 850, 461, 32, 22, 10, "A7B2B9")
+    Ui.Hud := InsetField(g, 752, 451, 126, 42)
     g.SetFont("s9 norm cA7B2B9")
     g.AddText("x242 y535 w650 h25", "预览会按当前填写的时长，在每个显示器中央显示。")
 }
@@ -185,7 +188,7 @@ BuildGeneralPage(g) {
 
 SelectSettingsPage(index, *) {
     static titles := ["键位与测试", "屏幕提示", "常规"]
-    static subtitles := ["查看按键反馈，调整 CapsLock 与 Esc 的使用习惯。", "选择需要显示的状态，并调整提示时长。", "管理登录启动、键位映射和本地配置。"]
+    static subtitles := ["按住 CapsLock 作左 Ctrl，先按 Shift 再按 CapsLock 切换大小写。", "选择需要显示的状态，并调整提示时长。", "管理登录启动、键位映射和本地配置。"]
     Ui.Page := index
     for page, controls in Ui.Pages
         for control in controls

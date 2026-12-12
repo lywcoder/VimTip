@@ -1,0 +1,70 @@
+name: Windows UI review
+on:
+  push:
+    branches: [windows/input-polish]
+    paths: ['.github/workflows/windows-ui-review.yml', 'windows/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build review copy from the existing runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-Item 'dist-windows/1.1.3/VimTip-1.1.3-Setup-x64.exe'
+          $expected = (Get-Content 'dist-windows/1.1.3/SHA256SUMS.txt' | Where-Object { $_ -match 'Setup-x64.exe$' }).Split(' ')[0]
+          if ((Get-FileHash $setup.FullName).Hash -ne $expected) { throw 'Unexpected setup hash' }
+          Write-Host "1.1.3 installer Authenticode: $((Get-AuthenticodeSignature $setup.FullName).Status)"
+          $assembly = [Reflection.Assembly]::LoadFile($setup.FullName)
+          $packed = $assembly.GetManifestResourceStream('app.gz')
+          $gzip = [IO.Compression.GZipStream]::new($packed, [IO.Compression.CompressionMode]::Decompress)
+          $runtimePath = Join-Path $env:RUNNER_TEMP 'VimTip-original.exe'
+          $file = [IO.File]::Create($runtimePath)
+          try { $gzip.CopyTo($file) } finally { $file.Dispose(); $gzip.Dispose(); $packed.Dispose() }
+          New-Item -ItemType Directory -Force review-output | Out-Null
+          python windows/build.py $runtimePath --output review-output/VimTip-UI-Preview.exe
+          if ($LASTEXITCODE) { throw 'Preview build failed' }
+      - name: Verify controls, settings and screenshots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:VIMTIP_REVIEW_OUTPUT = "$env:GITHUB_WORKSPACE/review-output/screenshots"
+          $test = Join-Path $env:RUNNER_TEMP ('vimtip-ui-test-' + [guid]::NewGuid())
+          $process = Start-Process -FilePath "$env:GITHUB_WORKSPACE/review-output/VimTip-UI-Preview.exe" -ArgumentList @('--self-test', $test) -PassThru -RedirectStandardError review-output/errors.txt -RedirectStandardOutput review-output/stdout.txt
+          if (!$process.WaitForExit(90000)) { Get-Content review-output/errors.txt; Get-Content review-output/stdout.txt; Stop-Process -Id $process.Id; throw 'UI test timed out' }
+          if (Test-Path "$test/result.txt") { Copy-Item "$test/result.txt" review-output/test-result.txt; Get-Content "$test/result.txt" }
+          Get-Content review-output/errors.txt
+          if ($process.ExitCode) { throw "Self test exited $($process.ExitCode)" }
+          if (!(Test-Path review-output/test-result.txt)) { throw 'Missing self-test result' }
+          Add-Type -AssemblyName System.Drawing
+          Get-ChildItem review-output/screenshots/*.bmp | ForEach-Object {
+            $bitmap = [Drawing.Bitmap]::FromFile($_.FullName)
+            try { $bitmap.Save([IO.Path]::ChangeExtension($_.FullName, 'png'), [Drawing.Imaging.ImageFormat]::Png) }
+            finally { $bitmap.Dispose() }
+          }
+          Remove-Item -LiteralPath review-output/errors.txt, review-output/stdout.txt
+          Get-ChildItem review-output/screenshots/*.bmp | Remove-Item
+      - name: Package review download
+        shell: pwsh
+        run: |
+          Copy-Item windows/AutoHotkey-LICENSE.txt review-output
+          Compress-Archive -Force -LiteralPath review-output/VimTip-UI-Preview.exe, review-output/AutoHotkey-LICENSE.txt -DestinationPath review-output/VimTip-Input-Preview.zip
+          (Get-FileHash review-output/VimTip-Input-Preview.zip).Hash | Set-Content review-output/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VimTip-Windows-UI-review
+          path: review-output/
+      - name: Publish review artifacts on the review branch
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add review-output/screenshots review-output/VimTip-Input-Preview.zip review-output/test-result.txt review-output/SHA256.txt
+          git commit -m "保存试打区与数字框体验包及实测截图"
+          git push origin HEAD:refs/heads/windows/input-polish

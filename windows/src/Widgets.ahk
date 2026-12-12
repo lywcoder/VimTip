@@ -12,6 +12,60 @@ AddSettingsButton(guiObj, options, label, primary := false) {
     return control
 }
 
+AddShortcutHint(g, x, y, label) {
+    hint := g.AddText("x" x " y" y " w84 h28", label)
+    hint.SetFont("s10 norm q5", "Segoe UI")
+    AttachSettingsPaint(hint.Hwnd, 9)
+}
+
+; Keep caret movement, IME composition and selection in the native edit.
+; The surrounding frame handles the extra click area and the fixed unit.
+InsetField(g, x, y, w, h, sample := unset) {
+    numeric := !IsSet(sample)
+    frame := g.AddText("x" x " y" y " w" w " h" h)
+    frame.SetFont("s10 norm q5", "Segoe UI")
+    if numeric {
+        options := "x" (x+10) " y" (y+9) " w" (w-59) " h24 Number Center"
+    } else {
+        options := "x" (x+16) " y" (y+16) " w" (w-32) " h26 Multi WantReturn -VScroll"
+    }
+    edit := g.AddEdit(options " Background22292E -Border -E0x200", numeric ? "" : sample)
+    if numeric
+        edit.SetFont("s12 norm q5 cEFF6F6", "Segoe UI")
+    else
+        edit.SetFont("s11 norm q5 cDFE9ED", "Microsoft YaHei UI")
+    ; The clickable padding must never intercept a click aimed at the text.
+    DllCall("SetWindowPos", "ptr", frame.Hwnd, "ptr", edit.Hwnd, "int", 0,
+        "int", 0, "int", 0, "int", 0, "uint", 0x13)
+    frame.EditHwnd := edit.Hwnd
+    frame.OnEvent("Click", (*) => edit.Focus())
+    edit.OnEvent("Focus", RefreshField.Bind(frame))
+    edit.OnEvent("LoseFocus", RefreshField.Bind(frame))
+    AttachSettingsPaint(frame.Hwnd, numeric ? 8 : 7)
+    return edit
+}
+
+RefreshField(frame, *) {
+    DllCall("InvalidateRect", "ptr", frame.Hwnd, "ptr", 0, "int", false)
+}
+
+PaintInsetField(frame, dc, w, h, numeric) {
+    ; Clip out the sibling edit, including fractional-DPI rounding at both edges.
+    bounds := Buffer(16)
+    DllCall("GetWindowRect", "ptr", frame.EditHwnd, "ptr", bounds)
+    DllCall("MapWindowPoints", "ptr", 0, "ptr", frame.Hwnd, "ptr", bounds, "uint", 2)
+    DllCall("gdi32\ExcludeClipRect", "ptr", dc, "int", NumGet(bounds, 0, "int"),
+        "int", NumGet(bounds, 4, "int"), "int", NumGet(bounds, 8, "int"), "int", NumGet(bounds, 12, "int"))
+    focused := DllCall("GetFocus", "ptr") = frame.EditHwnd
+    UiShape(dc, 0, 0, w, h, 0, 0x2C3137, 0x2C3137)
+    UiShape(dc, 0, 0, w, h, UiPx(16), 0x22292E, focused ? 0x7BD8B1 : 0x4B575E)
+    if numeric {
+        divider := w-UiPx(45)
+        UiShape(dc, divider, UiPx(12), divider+UiPx(1), h-UiPx(12), 0, 0x455259, 0x455259)
+        UiText(dc, "ms", UiRect(divider, 0, w-UiPx(2), h), 0xABC0C8, true)
+    }
+}
+
 AttachSettingsPaint(hwnd, kind) {
     static callback := CallbackCreate(SettingsWindowProc, , 6)
     if !DllCall("comctl32\SetWindowSubclass", "ptr", hwnd, "ptr", callback, "uptr", kind, "uptr", 0)
@@ -81,6 +135,16 @@ PaintSettingsControl(hwnd, dc, kind) {
         control := GuiCtrlFromHwnd(hwnd)
         fontHandle := SendMessage(0x31, 0, 0, control)
         DllCall("gdi32\SelectObject", "ptr", dc, "ptr", fontHandle)
+        if kind = 7 || kind = 8 {
+            PaintInsetField(control, dc, w, h, kind = 8)
+            return
+        }
+        if kind = 9 {
+            UiShape(dc, 0, 0, w, h, 0, 0x2C3137, 0x2C3137)
+            UiShape(dc, 0, 0, w, h, UiPx(10), 0x353E44, 0x4A575E)
+            UiText(dc, control.Text, rect, 0xD1E0E4, true)
+            return
+        }
         point := Buffer(8)
         DllCall("GetCursorPos", "ptr", point)
         DllCall("ScreenToClient", "ptr", hwnd, "ptr", point)

@@ -29,6 +29,7 @@ SelfTest(root) {
         OpenPanel()
         Check(WinExist("ahk_id " Panel.Hwnd), "设置窗口")
         CheckSwitchControls()
+        CheckInsetFields()
         CaptureReviewPages()
         Ui.Tap.Value := "200"
         Ui.Hud.Value := "430"
@@ -129,6 +130,31 @@ CheckSwitchControls() {
 }
 
 
+CheckInsetFields() {
+    for field in [Ui.Test, Ui.Tap, Ui.Hud] {
+        SelectSettingsPage(field.Hwnd = Ui.Hud.Hwnd ? 2 : 1)
+        field.GetPos(&x, &y, &w, &h)
+        point := (UiPx(y+h//2) << 32) | UiPx(x+w//2)
+        target := DllCall("ChildWindowFromPointEx", "ptr", Panel.Hwnd, "int64", point, "uint", 1, "ptr")
+        Check(target = field.Hwnd, "输入框中心可直接点击")
+        edge := (UiPx(y+h//2) << 32) | UiPx(x-5)
+        frameHwnd := DllCall("ChildWindowFromPointEx", "ptr", Panel.Hwnd, "int64", edge, "uint", 1, "ptr")
+        frame := GuiCtrlFromHwnd(frameHwnd)
+        Check(frame.EditHwnd = field.Hwnd, "输入框边缘可点击")
+        clickPoint := (UiPx(17) << 16) | UiPx(5)
+        SendMessage(0x201, 1, clickPoint, frame)
+        SendMessage(0x202, 0, clickPoint, frame)
+        Sleep 80
+        Check(DllCall("GetFocus", "ptr") = field.Hwnd, "点击内边距获得焦点")
+    }
+    SelectSettingsPage(1)
+    sample := Ui.Test.Value
+    SendMessage(0xB1, 0, -1, Ui.Test)
+    SendMessage(0xC2, true, StrPtr("VimTip 测试"), Ui.Test)
+    Check(Ui.Test.Value = "VimTip 测试", "试打区选择和替换")
+    Ui.Test.Value := sample
+}
+
 ; Review captures are opt-in during the existing isolated self-test.
 CaptureReviewPages() {
     folder := EnvGet("VIMTIP_REVIEW_OUTPUT")
@@ -142,6 +168,13 @@ CaptureReviewPages() {
         CaptureSettingsBmp(folder "\" name ".bmp")
     }
     SelectSettingsPage(1)
+    Ui.Nav[1].Focus()
+    Ui.Test.Focus()
+    Sleep 150
+    CaptureSettingsBmp(folder "\focused.bmp")
+    Ui.Tap.Focus()
+    Sleep 150
+    CaptureSettingsBmp(folder "\number.bmp")
     Ui.Nav[1].Focus()
     if Ui.Height = 660 {
         Ui.Height := FitSettingsHeight(Panel, 600)
