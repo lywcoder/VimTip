@@ -1,4 +1,4 @@
-# VimTip for Windows 1.1.3
+# VimTip for Windows 1.2.0
 
 [安装、使用与源码构建图文教程](../docs/windows.md)
 
@@ -12,4 +12,4 @@
 .\tests\verify.ps1
 ```
 
-安装器位于 `build\VimTip-1.1.3-Setup-x64.exe`。运行时与 PCRE 的源码、构建说明和许可随 `runtime-source.zip` 提供。用于实际安装升级的 `tests\wizard-smoke.ps1` 仅在 GitHub 托管的临时 Windows 用户下执行。
+安装器位于 `build\VimTip-1.2.0-Setup-x64.exe`。运行时与 PCRE 的源码、构建说明和许可随 `runtime-source.zip` 提供。用于实际安装升级的 `tests\wizard-smoke.ps1` 仅在 GitHub 托管的临时 Windows 用户下执行。

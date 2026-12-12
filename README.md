@@ -1,25 +1,43 @@
 # VimTip
 
-VimTip 是一款面向 Windows 和 macOS 的轻量键盘工具，适合在 Vim、终端和中文输入之间频繁切换的人。轻点 **CapsLock** 发送 **Esc**，按住则立即作为**左 Ctrl**。映射在托盘或菜单栏后台运行，可以随登录启动。
+**轻点 CapsLock 是 Esc，按住是左 Ctrl。** 写完中文注释，轻点一次即可退出 Vim 的插入模式，并尝试切回英文。托盘或菜单栏常驻，支持登录启动。
 
-## 下载与使用
+[网页试用](https://lywcoder.github.io/VimTip/) · [English](README.en.md) · [开发手记](docs/story.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY.md)
 
-| 平台 | 版本与要求 | 下载 | 安装与使用 |
-| --- | --- | --- | --- |
-| Windows | **1.1.3** · Windows 10／11 x64 | [Setup 安装器](dist-windows/1.1.3/VimTip-1.1.3-Setup-x64.exe?raw=true) · [源码 ZIP](dist-windows/1.1.3/VimTip-1.1.3-Source.zip?raw=true) | [Windows 图文教程](docs/windows.md) |
-| macOS | **0.1.0** · macOS 13+，Apple Silicon／Intel | [通用 PKG 安装包](./dist-macos/0.1.0/VimTip-0.1.0-macOS-universal.pkg?raw=true) · [源码 ZIP](./dist-macos/0.1.0/VimTip-0.1.0-macOS-source.zip?raw=true) | [macOS 指南](docs/macos.md) |
+[![Windows 构建与升级测试](https://github.com/lywcoder/VimTip/actions/workflows/windows-setup.yml/badge.svg?branch=main)](https://github.com/lywcoder/VimTip/actions/workflows/windows-setup.yml)
+[![Release](https://img.shields.io/github/v/release/lywcoder/VimTip)](https://github.com/lywcoder/VimTip/releases)
+[![GitHub 下载量](https://img.shields.io/github/downloads/lywcoder/VimTip/total)](https://github.com/lywcoder/VimTip/releases)
 
-**Windows** 直接运行 `VimTip-1.1.3-Setup-x64.exe`。如果你在体验界面预览版，先从托盘退出它。已安装 1.1.2 的用户可直接选择「更新」。需要一次下载所有文件，可选 [Windows 安装器、源码、教程合集](dist-windows/1.1.3/VimTip-1.1.3-Windows-x64.zip?raw=true)。[SHA-256 校验值](dist-windows/1.1.3/SHA256SUMS.txt)
+## 下载
 
-**macOS** 安装后在「应用程序」打开 VimTip，然后按设置页提示授权「辅助功能」和「输入监控」。macOS 应用使用临时签名，安装包尚未做 Apple 公证。[macOS 工作总结](dist-macos/0.1.0/工作总结.md)
+| 系统 | 安装程序 | 文档与源码 |
+| --- | --- | --- |
+| Windows 10 / 11 x64 | **[1.2.0 Setup](https://github.com/lywcoder/VimTip/releases/download/v1.2.0/VimTip-1.2.0-Setup-x64.exe)** | [图文教程](docs/windows.md) · [完整源码](https://github.com/lywcoder/VimTip/releases/download/v1.2.0/VimTip-1.2.0-Source.zip) · [SHA-256](https://github.com/lywcoder/VimTip/releases/download/v1.2.0/SHA256SUMS.txt) |
+| macOS 13+ · Apple Silicon 和 Intel | **[0.1.0 通用 PKG](dist-macos/0.1.0/VimTip-0.1.0-macOS-universal.pkg?raw=true)** | [安装与权限](docs/macos.md) · [源码](dist-macos/0.1.0/VimTip-0.1.0-macOS-source.zip?raw=true) · [SHA-256](dist-macos/0.1.0/SHA256SUMS.txt) |
 
-## Windows 1.1.3 新界面
+Windows 安装包尚未签名，可能出现 SmartScreen 提示。请从 [Releases](https://github.com/lywcoder/VimTip/releases/tag/v1.2.0) 下载并核对校验值，保留系统防护。使用预览版时请先退出托盘程序。1.1.3 用户可点「更新」保留设置。另有[安装器、源码和教程合集](https://github.com/lywcoder/VimTip/releases/download/v1.2.0/VimTip-1.2.0-Windows-x64.zip)。
 
-从左侧切换「键位与测试」「屏幕提示」和「常规」。当前页面带绿色标记，整行开关可以点击。设置窗口会在较矮的工作区压缩间距。下图来自自动测试，测试期间映射处于暂停状态。
+macOS 应用采用临时签名，安装包尚未公证。安装后按设置提示授权「辅助功能」和「输入监控」。[macOS 工作总结](dist-macos/0.1.0/工作总结.md)
 
-![VimTip Windows 1.1.3 键位与测试页](docs/images/windows/keyboard.png)
+## 一分钟上手
 
-在 Neovim 里写完中文注释后，轻点 CapsLock 即可退出插入模式，并尝试切回英文。在 Windows 编辑器里按住 CapsLock 再按 C，则会发送 Ctrl＋C。即使整套组合在短按阈值内完成，松手时也不会额外发送 Esc。
+[![点击打开网页版按键模拟演示](docs/images/demo/demo.gif)](https://lywcoder.github.io/VimTip/)
+
+*动图取自[网页模拟器](https://lywcoder.github.io/VimTip/)，网页只响应页面中的控件。实际输入法兼容性请在自己的编辑器中验证。*
+
+1. 在 Neovim 中按 `i`，写一句中文注释，轻点 CapsLock，再试试 `j`。
+2. 在 Windows 试打区选中文字，按住 CapsLock 依次按 C、V，最后松开 CapsLock。快速组合也不会再补发 Esc。
+3. 双击托盘图标打开设置。若要临时使用原始键位，从托盘菜单暂停映射。
+
+## Windows 1.2.0 外观
+
+点击侧栏下方的外观按钮，在深色、浅色与跟随系统之间切换。外观立即保存，其他未应用的参数仍保留在草稿中。试打区和数字框支持点击留白进入编辑，越界时会标出范围。
+
+| 深色 | 浅色 |
+| --- | --- |
+| ![深色](docs/images/windows/keyboard.png) | ![浅色](docs/images/windows/light.png) |
+
+截图来自隔离自测，测试时暂停映射。
 
 ## 默认键位
 
@@ -45,3 +63,10 @@ macOS 的 Ctrl 指 **Control（⌃）**。终端可用 CapsLock＋C 发送 Ctrl�
 - **macOS** 源码在 [macos/](macos/)，同时提供独立源码 ZIP。同一个安装包在 GitHub 托管的 Apple Silicon 和 Intel Mac 上通过安装与界面冒烟测试，也通过了按键时序和模拟 Quartz 事件测试。[云端测试日志](https://github.com/lywcoder/VimTip/actions/runs/48719998330)
 
 提交问题时，附上 VimTip 版本、系统版本、输入法、发生问题的应用，以及按键按下和松开的顺序。[提交 Issue](https://github.com/lywcoder/VimTip/issues/new)
+
+
+## 参与项目
+
+[贡献指南](CONTRIBUTING.md) · [第三方组件与许可](THIRD_PARTY_NOTICES.md) · [安全反馈](SECURITY.md)
+
+仓库公开提供源码，自有代码的许可状态不变。AutoHotkey 与 PCRE 的许可保留在对应文件中。

@@ -1,11 +1,13 @@
-# VimTip 1.1.3 Windows 使用教程
+# VimTip 1.2.0 Windows 使用教程
 
-适用于 Windows 10 和 Windows 11 x64。安装程序自带 AutoHotkey v2 运行时。Windows 版使用深色侧栏，绿色竖线标记当前页面。屏幕可用高度较小时，窗口会自动收紧间距。
+适用于 Windows 10 和 Windows 11 x64。安装程序自带 AutoHotkey v2 运行时。默认使用深色外观，点击左下方的外观按钮即可依次切换浅色、跟随系统、深色，立即生效并记住选择，绿色竖线标记当前页面。屏幕可用高度较小时，窗口会自动收紧间距。
 
 ## 安装和升级
 
-1. 下载 [Setup 安装程序](https://github.com/lywcoder/VimTip/raw/refs/heads/main/dist-windows/1.1.3/VimTip-1.1.3-Setup-x64.exe)。如果拿到的是 [完整发行包](https://github.com/lywcoder/VimTip/raw/refs/heads/main/dist-windows/1.1.3/VimTip-1.1.3-Windows-x64.zip)，先解压，再双击 `VimTip-1.1.3-Setup-x64.exe`。
-2. 初次安装时按需勾选「创建桌面快捷方式」，点击「安装」。已安装 1.1.2 的用户直接点击「更新」。使用过预览版时，可先在托盘中退出预览版。若安装向导检测到 VimTip 正在运行，松开组合键，再确认退出。
+本版为未签名的 x64 安装程序。请从 [GitHub Releases](https://github.com/lywcoder/VimTip/releases/tag/v1.2.0) 下载，使用 PowerShell 的 `Get-FileHash .\VimTip-1.2.0-Setup-x64.exe` 与同版本 SHA256SUMS.txt 核对。遇到安全警告时请保留系统防护，来源或校验值不符时停止安装。
+
+1. 下载 [Setup 安装程序](https://github.com/lywcoder/VimTip/releases/download/v1.2.0/VimTip-1.2.0-Setup-x64.exe)。如果拿到的是 [完整发行包](https://github.com/lywcoder/VimTip/releases/download/v1.2.0/VimTip-1.2.0-Windows-x64.zip)，先解压，再双击 `VimTip-1.2.0-Setup-x64.exe`。
+2. 初次安装时按需勾选「创建桌面快捷方式」，点击「安装」。已安装 1.1.3 的用户直接点击「更新」。使用过预览版时，可先在托盘中退出预览版。若安装向导检测到 VimTip 正在运行，松开组合键，再确认退出。
 3. 保持「安装完成后打开 VimTip」选中，或从开始菜单启动。程序按当前用户安装在 `%LOCALAPPDATA%\Programs\VimTip`。
 4. 关闭设置窗口后，映射继续在后台工作。双击托盘里的绿色 **V** 重开设置。右键菜单可暂停映射、切换登录启动或退出。
 
@@ -18,6 +20,8 @@
 ![键位与测试](images/windows/keyboard.png)
 
 截图来自独立自测，左下角显示「键位映射已暂停」。日常使用时若看到此状态，可在「常规」点击「恢复键位映射」。
+
+点击输入框的留白也能开始编辑。数字右侧的 ms 表示毫秒，无需手动输入单位。未应用的修改会显示在底栏。输入值越界时，请按框旁标出的范围修正。
 
 ## 自定义设置
 
@@ -52,7 +56,7 @@
 
 ## 从源码运行与构建
 
-下载 [完整源码 ZIP](https://github.com/lywcoder/VimTip/raw/refs/heads/main/dist-windows/1.1.3/VimTip-1.1.3-Source.zip)，解压后进入 `windows`。也可以直接使用仓库中的 [windows 目录](https://github.com/lywcoder/VimTip/tree/main/windows)。调试界面时，先退出托盘里的 VimTip，再用 AutoHotkey v2 打开 `src\VimTip.ahk`。
+下载 [完整源码 ZIP](https://github.com/lywcoder/VimTip/releases/download/v1.2.0/VimTip-1.2.0-Source.zip)，解压后进入 `windows`。也可以直接使用仓库中的 [windows 目录](https://github.com/lywcoder/VimTip/tree/main/windows)。调试界面时，先退出托盘里的 VimTip，再用 AutoHotkey v2 打开 `src\VimTip.ahk`。
 
 构建 x64 安装器需要 Python 3、Visual Studio 2022 的 C++ 桌面开发组件、v143 工具集、ATL/MFC、Windows SDK 10.0.26100.0 和 .NET Framework 4.x 的 C# 编译器。在 VS 2022 Developer PowerShell 中进入 `windows` 目录并执行以下命令。
 
@@ -62,7 +66,7 @@
 .\tests\verify.ps1
 ```
 
-第一步解压 `runtime-source.zip` 并编译带 VimTip 图标的 AutoHotkey 2.0.21。第二步在 `build\` 生成 `VimTip.exe`、`Uninstall.exe` 和 `VimTip-1.1.3-Setup-x64.exe`。第三步使用临时目录测试设置、按键判定、屏幕提示和安装逻辑。云端工作流另用一次性 Windows 用户测试真实安装向导。
+第一步解压 `runtime-source.zip` 并编译带 VimTip 图标的 AutoHotkey 2.0.21。第二步在 `build\` 生成 `VimTip.exe`、`Uninstall.exe` 和 `VimTip-1.2.0-Setup-x64.exe`。第三步使用临时目录测试设置、按键判定、屏幕提示和安装逻辑。云端工作流另用一次性 Windows 用户测试真实安装向导。
 
 | 文件 | 作用 |
 | --- | --- |

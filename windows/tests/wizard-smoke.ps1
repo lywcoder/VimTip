@@ -48,17 +48,16 @@ function Invoke-Wizard($Path, $Action, $ExpectedVersion) {
     }
     Write-Host "PASS $Action $ExpectedVersion"
 }
-$setup = "$PWD\windows\build\VimTip-1.1.3-Setup-x64.exe"
-Expand-Archive -LiteralPath VimTip-1.1.2-Windows-x64.zip -DestinationPath "$env:RUNNER_TEMP\previous"
-Invoke-Wizard "$env:RUNNER_TEMP\previous\VimTip-1.1.2-Setup-x64.exe" '安装' '1.1.2'
+$setup = "$PWD\windows\build\VimTip-1.2.0-Setup-x64.exe"
+Invoke-Wizard "$PWD\dist-windows\1.1.3\VimTip-1.1.3-Setup-x64.exe" '安装' '1.1.3'
 New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
 Set-Content -LiteralPath $settings -Value @('[Options]','TapMs=237','HudMs=815') -Encoding Unicode
 $expected = (Get-FileHash $settings).Hash
-Invoke-Wizard $setup '更新' '1.1.3'
+Invoke-Wizard $setup '更新' '1.2.0'
 if ((Get-FileHash $settings).Hash -ne $expected) { throw 'Upgrade lost settings' }
 if ((Get-FileHash $exe).Hash -ne (Get-FileHash windows\build\VimTip.exe).Hash) { throw 'Wrong payload' }
 Invoke-Wizard "$homeDir\Uninstall.exe" '卸载' ''
 if ((Get-FileHash $settings).Hash -ne $expected) { throw 'Uninstall lost settings' }
-Invoke-Wizard $setup '安装' '1.1.3'
+Invoke-Wizard $setup '安装' '1.2.0'
 Invoke-Wizard "$homeDir\Uninstall.exe" '卸载' ''
 Write-Host 'PASS settings retained across upgrade, removal and reinstall'

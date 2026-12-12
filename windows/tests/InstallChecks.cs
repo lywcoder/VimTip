@@ -45,13 +45,13 @@ class InstallChecks {
             File.WriteAllText(ini,"[Options]\r\nTapMs=217"); File.WriteAllBytes(legacy,link(Path.Combine(root,"config.ahk"),false));
             Call(engine,"Install",p,false);
             Check(File.Exists(app)&&File.Exists(un)&&!File.Exists(desk)&&!File.Exists(startup)&&File.Exists(legacy),"fresh install with legacy startup and desktop disabled");
-            Check((string)registry.Read()["DisplayVersion"]=="1.1.3" && ((string)registry.Read()["UninstallString"]).Contains(un),"uninstall record values (isolated registry adapter)");
+            Check((string)registry.Read()["DisplayVersion"]=="1.2.0" && ((string)registry.Read()["UninstallString"]).Contains(un),"uninstall record values (isolated registry adapter)");
             File.Copy(legacy,backup);File.WriteAllText(stamp,"config.ahk.lnk");File.Delete(legacy);
             File.WriteAllBytes(startup,link(old,true));
             Call(engine,"Install",p,true);
             Check(dest(startup)==app&&dest(menu)==app&&dest(desk)==app,"upgrade migrates portable autostart and shortcut targets");
             Check(((string)Call(links,"Icon",menu)).Contains(app)&&((string)Call(links,"Icon",desk)).Contains(app),"start and desktop shortcuts use executable icon");
-            Check(File.ReadAllText(ini).Contains("217")&&FileVersionInfo.GetVersionInfo(app).ProductVersion=="1.1.3","existing settings and version");
+            Check(File.ReadAllText(ini).Contains("217")&&FileVersionInfo.GetVersionInfo(app).ProductVersion=="1.2.0","existing settings and version");
             string foreign=Path.Combine(root,"foreign.exe");
             File.WriteAllBytes(menu,link(foreign,false));bool failed=false;
             try{Call(engine,"Install",p,true);}catch(TargetInvocationException){failed=true;}

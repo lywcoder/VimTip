@@ -1,5 +1,5 @@
 Defaults() {
-    return {TapMs: 260, HudMs: 650, TapEnglish: 1, EscEnglish: 1, ImeHud: 1, CapsHud: 1}
+    return {TapMs: 260, HudMs: 650, TapEnglish: 1, EscEnglish: 1, ImeHud: 1, CapsHud: 1, Theme: 0}
 }
 
 ValidNumber(value, low, high) {
@@ -12,7 +12,7 @@ LoadPrefs() {
     for key, fallback in loaded.OwnProps() {
         raw := IniRead(SettingsFile, "Options", key, fallback)
         low := key = "TapMs" ? 50 : key = "HudMs" ? 100 : 0
-        high := key = "TapMs" ? 1000 : key = "HudMs" ? 5000 : 1
+        high := key = "TapMs" ? 1000 : key = "HudMs" ? 5000 : key = "Theme" ? 2 : 1
         loaded.%key% := ValidNumber(raw, low, high) ? Integer(raw) : fallback
     }
     Pref := loaded

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $build = Join-Path $root 'build'
-$setup = Join-Path $build 'VimTip-1.1.3-Setup-x64.exe'
+$setup = Join-Path $build 'VimTip-1.2.0-Setup-x64.exe'
 $test = Join-Path $env:TEMP ("VimTip-" + [guid]::NewGuid())
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 & $compiler /nologo /platform:x64 /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll "/r:$setup" "/out:$build\InstallChecks.exe" "$PSScriptRoot\InstallChecks.cs"

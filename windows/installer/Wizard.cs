@@ -9,8 +9,8 @@ using System.Threading;
 using System.Windows.Forms;
 [assembly: AssemblyTitle("VimTip 安装程序")]
 [assembly: AssemblyProduct("VimTip Setup")]
-[assembly: AssemblyVersion("1.1.3.0")]
-[assembly: AssemblyFileVersion("1.1.3.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace VimTipSetup {
 internal static class Running {
@@ -77,7 +77,7 @@ internal sealed class Wizard : Form {
         Controls.Add(pic);
         Label title=LabelAt(remove?"卸载 VimTip":upgrade?"更新 VimTip":"安装 VimTip",108,22,535,50);
         title.Font=new Font(Font.FontFamily,22,FontStyle.Bold);title.ForeColor=ink;
-        LabelAt("Windows  x64     /     1.1.3",110,75,525,29).ForeColor=Color.DimGray;
+        LabelAt("Windows  x64     /     1.2.0",110,75,525,29).ForeColor=Color.DimGray;
         LabelAt(remove?"移除应用和快捷方式。个人设置将保留。":"为当前用户安装，可通过开始菜单打开。",34,132,608,34);
         var location=new TextBox{Text=p.Home,ReadOnly=true,Bounds=Box(34,183,610,36)};Controls.Add(location);
         option.Bounds=Box(34,240,605,36);option.Text=remove?"还原原脚本的登录启动项":"创建桌面快捷方式";

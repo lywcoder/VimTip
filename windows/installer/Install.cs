@@ -111,7 +111,7 @@ internal static class Engine {
     private static void Register(Layout p) {
         var old=p.Record.Read();
         var values=old==null?new Dictionary<string,object>():new Dictionary<string,object>(old);
-        values["DisplayName"]="VimTip";values["DisplayVersion"]="1.1.3";values["DisplayIcon"]=p.App+",0";
+        values["DisplayName"]="VimTip";values["DisplayVersion"]="1.2.0";values["DisplayIcon"]=p.App+",0";
         values["InstallLocation"]=p.Home;values["UninstallString"]="\""+p.Remove+"\" --uninstall";
         values["NoModify"]=1;values["NoRepair"]=1;
         try {p.Record.Write(values);}
