@@ -9,6 +9,13 @@ SelfTest(root) {
     if FileExist(root)
         ExitApp(3)
     DirCreate(root)
+    ; Shell links expand short names such as RUNNER~1 to the full path.
+    length := DllCall("GetLongPathNameW", "str", root, "ptr", 0, "uint", 0, "uint")
+    if length {
+        full := Buffer(length * 2)
+        if DllCall("GetLongPathNameW", "str", root, "ptr", full, "uint", length, "uint")
+            root := StrGet(full)
+    }
     logFile := root "\result.txt"
     try {
         StartupDir := root "\Startup"
@@ -65,6 +72,7 @@ SelfTest(root) {
         FileAppend("; fixture", LegacyScript)
         oldPath := StartupDir "\config.ahk - 快捷方式.lnk"
         FileCreateShortcut(LegacyScript, oldPath)
+        Check(ReadLink(oldPath).Target = LegacyScript, "测试快捷方式目标：" ReadLink(oldPath).Target " / " LegacyScript)
         SetStartup(true, false)
         Check(IsOurLink(OwnLink()) && FileExist(BackupLink()) && !FileExist(oldPath), "启动项迁移")
         shortcut := ReadLink(OwnLink())

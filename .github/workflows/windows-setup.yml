@@ -1,0 +1,31 @@
+name: Windows x64 setup
+on:
+  push:
+    branches: [windows/release-1.1.3]
+    paths: ['windows/**', 'docs/windows.md', '.github/workflows/windows-setup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build x64 runtime, application and setup
+        shell: pwsh
+        run: |
+          ./windows/build-runtime.ps1
+          ./windows/installer/build.ps1 -Runtime "$PWD/windows/runtime/bin/AutoHotkey64.exe"
+      - name: Test application and installer
+        shell: pwsh
+        run: |
+          $env:VIMTIP_REVIEW_OUTPUT = "$env:RUNNER_TEMP/screens"
+          Write-Host "Test root $env:TEMP"
+          ./windows/tests/verify.ps1
+      - name: Install 1.1.2, update to 1.1.3, uninstall and reinstall
+        shell: powershell
+        run: ./windows/tests/wizard-smoke.ps1
