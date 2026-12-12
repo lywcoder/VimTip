@@ -20,5 +20,5 @@ function Pack([string]$inputFile,[string]$target) {
 Pack "$stage\VimTip.exe" "$stage\app.gz"
 Pack "$stage\Uninstall.exe" "$stage\remove.gz"
 Pack "$project\AutoHotkey-LICENSE.txt" "$stage\license.gz"
-& $compiler @opts "/resource:$stage\app.gz,app.gz" "/resource:$stage\remove.gz,remove.gz" "/resource:$stage\license.gz,license.gz" "/out:$stage\VimTip-1.1.2-Setup-x64.exe" @src
+& $compiler @opts "/resource:$stage\app.gz,app.gz" "/resource:$stage\remove.gz,remove.gz" "/resource:$stage\license.gz,license.gz" "/out:$stage\VimTip-1.1.3-Setup-x64.exe" @src
 if ($LASTEXITCODE) {throw 'Setup build failed'}

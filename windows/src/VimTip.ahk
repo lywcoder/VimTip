@@ -4,7 +4,7 @@
 #MaxThreadsBuffer false
 ;@Ahk2Exe-SetName VimTip
 ;@Ahk2Exe-SetDescription VimTip 键位与输入法助手
-;@Ahk2Exe-SetVersion 1.1.2.0
+;@Ahk2Exe-SetVersion 1.1.3.0
 DetectHiddenWindows True
 Suspend(true)
 global CapsCtrlDown := false, SuppressShiftHud := false, KeyboardActionSerial := 0
