@@ -1,0 +1,21 @@
+name: 问题反馈
+description: 提交按键、输入法、显示或安装问题
+body:
+  - type: input
+    id: version
+    attributes:
+      label: VimTip 版本、系统与架构
+      placeholder: Windows 11 x64 / VimTip 1.2.0
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: 应用、输入法或显示缩放比例
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 怎样复现，实际和预期结果分别是什么？
+      description: 说明按键的按下和松开顺序。请勿填写真实输入内容、私人路径或密码。
+    validations:
+      required: true

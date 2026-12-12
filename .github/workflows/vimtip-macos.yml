@@ -1,7 +1,9 @@
 name: VimTip macOS
 on:
   push:
-    branches: [macos/native-port]
+    branches: [main, macos/native-port]
+    paths: ['macos/**', '.github/workflows/vimtip-macos.yml']
+  pull_request:
     paths: ['macos/**', '.github/workflows/vimtip-macos.yml']
   workflow_dispatch:
 permissions:
