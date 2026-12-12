@@ -64,6 +64,12 @@ with sync_playwright() as pw:
     page.focus('#caps')
     page.keyboard.press("Enter")
     expect('NORMAL')
+    page.focus('#caps')
+    page.keyboard.down('Space')
+    page.wait_for_timeout(400)
+    page.keyboard.up('Space')
+    expect('NORMAL')
+    assert page.locator('#ime').inner_text() == '英'
     page.click('details:nth-child(2) summary')
     assert page.locator('details:nth-child(2)').get_attribute('open') is not None
     mobile = browser.new_page(viewport=dict(width=390, height=840), has_touch=True, is_mobile=True)
